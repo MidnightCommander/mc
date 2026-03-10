@@ -371,7 +371,6 @@ learn_save (void)
     int i;
     mc_config_t *keydef_config;
     char *fname;
-    char *section;
     gboolean profile_changed = FALSE;
 
     fname = mc_config_get_full_path (GLOBAL_KEYDEF_FILE);
@@ -379,13 +378,11 @@ learn_save (void)
     if (exist_file (fname))
         mc_config_read_file (keydef_config, fname, FALSE, TRUE);
 
-    section = g_strconcat ("terminal:", getenv ("TERM"), (char *) NULL);
-
     for (i = 0; i < learn_total; i++)
         if (learnkeys[i].sequence != NULL)
         {
-            mc_config_set_escape_sequence (keydef_config, section, key_name_conv_tab[i].name,
-                                           learnkeys[i].sequence);
+            mc_config_set_escape_sequence (keydef_config, getenv ("TERM"),
+                                           key_name_conv_tab[i].name, learnkeys[i].sequence);
             profile_changed = TRUE;
         }
 
@@ -393,7 +390,6 @@ learn_save (void)
         mc_config_save_file (keydef_config, NULL);
 
     g_free (fname);
-    g_free (section);
     mc_config_deinit (keydef_config);
 }
 
