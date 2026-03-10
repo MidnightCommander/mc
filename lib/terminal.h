@@ -36,6 +36,9 @@ char *strip_ctrl_codes (char *s);
  * Returns a newly allocated string. */
 char *convert_controls (const char *s);
 
+GString *encode_controls (const char *s, const ssize_t len);
+GString *decode_controls (const char *s);
+
 /*** inline functions ****************************************************************************/
 
 #endif

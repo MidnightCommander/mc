@@ -64,6 +64,8 @@ gboolean *mc_config_get_bool_list (mc_config_t *mc_config, const gchar *group, c
                                    gsize *length);
 int *mc_config_get_int_list (mc_config_t *mc_config, const gchar *group, const gchar *param,
                              gsize *length);
+GPtrArray *mc_config_get_escape_sequence_list (mc_config_t *mc_config, const gchar *group,
+                                               const gchar *param);
 
 /* mcconfig/set.c: */
 
@@ -76,6 +78,8 @@ void mc_config_set_string (mc_config_t *mc_config, const gchar *group, const gch
 void mc_config_set_bool (mc_config_t *mc_config, const gchar *group, const gchar *param,
                          gboolean value);
 void mc_config_set_int (mc_config_t *mc_config, const gchar *group, const gchar *param, int value);
+void mc_config_set_escape_sequence (mc_config_t *mc_config, const gchar *group, const gchar *param,
+                                    const GString *value);
 
 void mc_config_set_string_list (mc_config_t *mc_config, const gchar *group, const gchar *param,
                                 const gchar *const value[], gsize length);
@@ -83,6 +87,8 @@ void mc_config_set_bool_list (mc_config_t *mc_config, const gchar *group, const 
                               gboolean value[], gsize length);
 void mc_config_set_int_list (mc_config_t *mc_config, const gchar *group, const gchar *param,
                              int value[], gsize length);
+void mc_config_set_escape_sequence_list (mc_config_t *mc_config, const gchar *group,
+                                         const gchar *param, const GPtrArray *value);
 
 /* mcconfig/paths.c: */
 
