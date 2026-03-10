@@ -247,62 +247,6 @@ strip_ctrl_codes (char *s)
 }
 
 /* --------------------------------------------------------------------------------------------- */
-/**
- * Convert "\E" -> esc character and ^x to control-x key and ^^ to ^ key
- *
- * @param p pointer to string
- *
- * @return newly allocated string
- */
-
-char *
-convert_controls (const char *p)
-{
-    char *valcopy;
-    char *q;
-
-    valcopy = g_strdup (p);
-
-    // Parse the escape special character
-    for (q = valcopy; *p != '\0';)
-        switch (*p)
-        {
-        case '\\':
-            p++;
-
-            if (*p == 'e' || *p == 'E')
-            {
-                p++;
-                *q++ = ESC_CHAR;
-            }
-            break;
-
-        case '^':
-            p++;
-            if (*p == '^')
-                *q++ = *p++;
-            else
-            {
-                char c;
-
-                c = *p | 0x20;
-                if (c >= 'a' && c <= 'z')
-                {
-                    *q++ = c - 'a' + 1;
-                    p++;
-                }
-                else if (*p != '\0')
-                    p++;
-            }
-            break;
-
-        default:
-            *q++ = *p++;
-        }
-
-    *q = '\0';
-    return valcopy;
-}
 
 /*
  * Escape the string according to these rules:
