@@ -37,6 +37,10 @@ void g_ptr_array_sort_values (GPtrArray *array, GCompareFunc func);
 GString *g_string_new_take (char *init);
 #endif
 
+#if !GLIB_CHECK_VERSION(2, 90, 0)
+void g_string_free_deep (GString *string);
+#endif
+
 /* There is no such API in GLib2 */
 GString *mc_g_string_copy (GString *dest, const GString *src);
 
