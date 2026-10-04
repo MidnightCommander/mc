@@ -24,7 +24,19 @@
 
 #include "tests/mctest.h"
 
+#include <fcntl.h>
+#include <signal.h>
 #include <stdio.h>
+#include <sys/stat.h>
+#include <sys/wait.h>
+#include <unistd.h>
+#ifdef HAVE_SYS_IOCTL_H
+#include <sys/ioctl.h>
+#endif
+#ifdef HAVE_STROPTS_H
+#include <stropts.h>  // I_FIND, I_PUSH
+#endif
+#include <termios.h>  // tcgetsid()
 
 #include "lib/strutil.h"
 #include "lib/util.h"
@@ -109,6 +121,185 @@ END_TEST
 
 /* --------------------------------------------------------------------------------------------- */
 
+/* Open a new pseudo-terminal and return the descriptor of its slave side, which does not become
+   the controlling terminal. The master descriptor is stored in @master. */
+static int
+open_pty_slave (int *master)
+{
+    int slave;
+
+    *master = posix_openpt (O_RDWR | O_NOCTTY);
+    if (*master == -1 || grantpt (*master) != 0 || unlockpt (*master) != 0)
+        return -1;
+
+    slave = open (ptsname (*master), O_RDWR | O_NOCTTY);
+#if defined(I_FIND) && defined(I_PUSH)
+    // System V (e.g. Solaris): the slave is not a terminal until these modules are pushed
+    if (slave != -1 && ioctl (slave, I_FIND, "ptem") == 0 && ioctl (slave, I_PUSH, "ptem") == -1)
+        return -1;
+    if (slave != -1 && ioctl (slave, I_FIND, "ldterm") == 0
+        && ioctl (slave, I_PUSH, "ldterm") == -1)
+        return -1;
+#endif
+
+    return slave;
+}
+
+/* --------------------------------------------------------------------------------------------- */
+
+/* Make the pseudo-terminal with the @master and @slave sides the controlling terminal of the
+   calling process, which must be a session leader without one. */
+static gboolean
+acquire_controlling_terminal (int master, int slave)
+{
+    // System V, Linux: open the terminal without O_NOCTTY
+    const int fd = open (ptsname (master), O_RDWR);
+
+    if (fd != -1)
+        close (fd);
+
+#ifdef TIOCSCTTY
+    // BSD: ask for it explicitly
+    if (tcgetsid (slave) != getpid ())
+        ioctl (slave, TIOCSCTTY, 0);
+#endif
+
+    return tcgetsid (slave) == getpid ();
+}
+
+/* --------------------------------------------------------------------------------------------- */
+
+static gboolean
+same_file (int fd1, int fd2)
+{
+    struct stat st1, st2;
+
+    return fstat (fd1, &st1) == 0 && fstat (fd2, &st2) == 0 && st1.st_dev == st2.st_dev
+        && st1.st_ino == st2.st_ino;
+}
+
+/* --------------------------------------------------------------------------------------------- */
+
+/* Check that a key typed on the terminal with the @master side can be read from stdin */
+static gboolean
+key_reaches_stdin (int master)
+{
+    char buf[8] = "";
+
+    return write (master, "k\n", 2) == 2 && read (STDIN_FILENO, buf, sizeof (buf)) == 2
+        && buf[0] == 'k';
+}
+
+/* --------------------------------------------------------------------------------------------- */
+
+typedef enum
+{
+    STDERR_DEVNULL,
+    STDERR_TTY_RW,
+    STDERR_TTY_WO,
+} stderr_setup_t;
+
+/* Session setups for tty_stdin_to_terminal() tests */
+static const struct test_tty_stdin_to_terminal_ds
+{
+    gboolean stdin_is_tty;
+    gboolean has_ctty;
+    stderr_setup_t stderr_setup;
+    gboolean expected_ok;
+} test_tty_stdin_to_terminal_ds[] = {
+    // stdin is a terminal, no controlling terminal
+    { TRUE, FALSE, STDERR_DEVNULL, TRUE },
+    // stdin is /dev/null ("mc < /dev/null"), there is a controlling terminal
+    { FALSE, TRUE, STDERR_DEVNULL, TRUE },
+    // stdin is /dev/null, no controlling terminal, stderr is a terminal
+    { FALSE, FALSE, STDERR_TTY_RW, TRUE },
+    // stdin is /dev/null, no controlling terminal, stderr is a write-only terminal
+    { FALSE, FALSE, STDERR_TTY_WO, FALSE },
+    // stdin and stderr are /dev/null, no controlling terminal
+    { FALSE, FALSE, STDERR_DEVNULL, FALSE },
+};
+
+/* Run tty_stdin_to_terminal() in a new session prepared according to @setup and return
+   0 if the result is as expected, a positive code of the failed check otherwise, or 100 plus
+   the number of the signal that killed the session (SIGALRM: the session got stuck). */
+static int
+run_stdin_to_terminal (const struct test_tty_stdin_to_terminal_ds *setup)
+{
+    pid_t pid;
+    int status;
+
+    pid = fork ();
+    if (pid == 0)
+    {
+        int master, slave, devnull, stderr_fd, saved_stdin;
+        gboolean ret;
+
+        // don't hang the test; the SIGALRM handler inherited from Check kills the wrong processes
+        signal (SIGALRM, SIG_DFL);
+        alarm (3);
+
+        // before setsid(), so that the terminal cannot become the controlling one by accident
+        // (on illumos, pushing a STREAMS module in a session leader makes it such, as opening does)
+        slave = open_pty_slave (&master);
+        devnull = open ("/dev/null", O_RDWR);
+        if (slave == -1 || devnull == -1)
+            _exit (10);
+
+        if (setsid () == -1)
+            _exit (11);
+
+        if (setup->has_ctty && !acquire_controlling_terminal (master, slave))
+            _exit (12);
+
+        if (setup->stderr_setup == STDERR_TTY_RW)
+            stderr_fd = slave;
+        else if (setup->stderr_setup == STDERR_TTY_WO)
+            stderr_fd = open (ptsname (master), O_WRONLY | O_NOCTTY);
+        else
+            stderr_fd = devnull;
+
+        if (dup2 (setup->stdin_is_tty ? slave : devnull, STDIN_FILENO) == -1
+            || dup2 (stderr_fd, STDERR_FILENO) == -1)
+            _exit (13);
+        saved_stdin = dup (STDIN_FILENO);
+
+        ret = tty_stdin_to_terminal ();
+
+        if (!setup->expected_ok)
+            // must fail and leave stdin untouched
+            _exit (ret ? 1 : (same_file (STDIN_FILENO, saved_stdin) ? 0 : 2));
+
+        if (!ret)
+            _exit (3);
+        if (!isatty (STDIN_FILENO))
+            _exit (4);
+        // stdin must be the pty: the original one, /dev/tty or stderr
+        if (!key_reaches_stdin (master))
+            _exit (5);
+        _exit (0);
+    }
+
+    if (pid == -1 || waitpid (pid, &status, 0) != pid)
+        return 100;
+
+    return WIFSIGNALED (status) ? 100 + WTERMSIG (status) : WEXITSTATUS (status);
+}
+
+/* --------------------------------------------------------------------------------------------- */
+
+/* @Test(dataSource = "test_tty_stdin_to_terminal_ds") */
+START_PARAMETRIZED_TEST (test_tty_stdin_to_terminal, test_tty_stdin_to_terminal_ds)
+{
+    // when
+    const int actual_result = run_stdin_to_terminal (data);
+
+    // then
+    ck_assert_int_eq (actual_result, 0);
+}
+END_PARAMETRIZED_TEST
+
+/* --------------------------------------------------------------------------------------------- */
+
 int
 main (void)
 {
@@ -121,6 +312,8 @@ main (void)
     tcase_add_test (tc_core, test_tty_check_term_set_empty);
     tcase_add_test (tc_core, test_tty_check_term_non_xterm);
     tcase_add_test (tc_core, test_tty_check_term_xterm_like);
+    mctest_add_parameterized_test (tc_core, test_tty_stdin_to_terminal,
+                                   test_tty_stdin_to_terminal_ds);
     // ***********************************
 
     return mctest_run_all (tc_core);
