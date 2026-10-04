@@ -244,12 +244,20 @@ tty_init (gboolean mouse_enable, gboolean is_xterm)
     ESCDELAY = 200;
 #endif
 
-    tcgetattr (STDIN_FILENO, &mode);
-    // use Ctrl-g to generate SIGINT
-    mode.c_cc[VINTR] = CTRL ('g');  // ^g
-    // disable SIGQUIT to allow use Ctrl-\ key
-    mode.c_cc[VQUIT] = NULL_VALUE;
-    tcsetattr (STDIN_FILENO, TCSANOW, &mode);
+    /*
+     * tcgetattr() can still fail if the terminal was revoked/disconnected after
+     * tty_stdin_to_terminal() or does not support termios. Unlike S-Lang, curses already owns
+     * the saved shell modes, so skipping this only leaves VINTR/VQUIT at their defaults
+     * (Ctrl-G won't generate SIGINT and Ctrl-\ won't reach mc).
+     */
+    if (tcgetattr (STDIN_FILENO, &mode) == 0)
+    {
+        // use Ctrl-g to generate SIGINT
+        mode.c_cc[VINTR] = CTRL ('g');  // ^g
+        // disable SIGQUIT to allow use Ctrl-\ key
+        mode.c_cc[VQUIT] = NULL_VALUE;
+        tcsetattr (STDIN_FILENO, TCSANOW, &mode);
+    }
 
     // curses remembers the "in-program" modes after this call
     def_prog_mode ();
