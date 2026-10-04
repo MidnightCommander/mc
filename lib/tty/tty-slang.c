@@ -31,6 +31,7 @@
 
 #include <config.h>
 
+#include <errno.h>
 #include <limits.h>  // MB_LEN_MAX
 #include <stdio.h>
 #include <stdlib.h>
@@ -249,14 +250,40 @@ tty_init (gboolean mouse_enable, gboolean is_xterm)
         exit (EXIT_FAILURE);
     }
 
-    tcgetattr (STDIN_FILENO, &boot_mode);
+    /*
+     * stdin is a terminal at this point (see tty_stdin_to_terminal()), so tcgetattr() fails only
+     * if this terminal goes away in the meantime (hangup).
+     *
+     * Unlike with ncurses, mc keeps its own copy of the shell modes: boot_mode is applied before
+     * running each external command. It must not stay zero-filled, so fail before the terminal
+     * modes are changed.
+     */
+    if (tcgetattr (STDIN_FILENO, &boot_mode) != 0)
+    {
+        fprintf (stderr, _ ("Cannot get terminal settings: %s\n"), unix_error_string (errno));
+        exit (EXIT_FAILURE);
+    }
     // 255 = ignore abort char; XCTRL('g') for abort char = ^g
-    SLang_init_tty (XCTRL ('g'), 1, 0);
+    if (SLang_init_tty (XCTRL ('g'), 1, 0) != 0)
+    {
+        fprintf (stderr, _ ("Cannot initialize the terminal: %s\n"), unix_error_string (errno));
+        exit (EXIT_FAILURE);
+    }
 
     if (mc_global.tty.ugly_line_drawing)
         SLtt_Has_Alt_Charset = 0;
 
-    tcgetattr (SLang_TT_Read_FD, &new_mode);
+    // S-Lang has just read and changed the modes via this descriptor, so this fails only if
+    // the terminal has gone away in between (hangup). new_mode is applied to the terminal on
+    // return from each external command, so it must not stay zero-filled.
+    if (tcgetattr (SLang_TT_Read_FD, &new_mode) != 0)
+    {
+        const int saved_errno = errno;
+
+        SLang_reset_tty ();
+        fprintf (stderr, _ ("Cannot get terminal settings: %s\n"), unix_error_string (saved_errno));
+        exit (EXIT_FAILURE);
+    }
 
     tty_reset_prog_mode ();
     load_terminfo_keys ();
