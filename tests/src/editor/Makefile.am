@@ -18,6 +18,7 @@ TESTS = \
 	edit_insert_column_of_text \
 	edit_marks \
 	edit_replace_cmd \
+	edit_undo_redo \
 	edit_write_stream \
 	format_paragraph
 
@@ -34,6 +35,9 @@ edit_marks_SOURCES = \
 
 edit_replace_cmd_SOURCES = \
 	edit_replace_cmd.c
+
+edit_undo_redo_SOURCES = \
+	edit_undo_redo.c
 
 edit_write_stream_SOURCES = \
 	edit_write_stream.c
