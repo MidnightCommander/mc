@@ -249,7 +249,7 @@ tty_init (gboolean mouse_enable, gboolean is_xterm)
         exit (EXIT_FAILURE);
     }
 
-    tcgetattr (fileno (stdin), &boot_mode);
+    tcgetattr (STDIN_FILENO, &boot_mode);
     // 255 = ignore abort char; XCTRL('g') for abort char = ^g
     SLang_init_tty (XCTRL ('g'), 1, 0);
 
