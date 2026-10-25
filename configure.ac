@@ -713,6 +713,7 @@ tests/src/vfs/extfs/helpers-list/misc/Makefile
 tests/src/vfs/ftpfs/Makefile
 tests/src/vfs/local/Makefile
 tests/src/vfs/tar/Makefile
+tests/src/viewer/Makefile
 ])
 
 AC_OUTPUT
