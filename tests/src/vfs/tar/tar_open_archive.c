@@ -133,6 +133,88 @@ append_member (GByteArray *archive, const char *name, char typeflag, const char 
 
 /* --------------------------------------------------------------------------------------------- */
 
+/* @DataSource("test_tar_pax_sparse_bad_keywords_ds") */
+static const struct test_tar_pax_sparse_bad_keywords_ds
+{
+    const char *xheader;
+} test_tar_pax_sparse_bad_keywords_ds[] = {
+    // 0.0 with an offset, but without GNU.sparse.numblocks before it
+    {
+        "27 GNU.sparse.size=1048576\n"
+        "26 GNU.sparse.offset=2048\n"
+        "25 GNU.sparse.numbytes=6\n"
+        "15 path=sparse\n",
+    },
+    // 0.0 with a size before its offset
+    {
+        "27 GNU.sparse.size=1048576\n"
+        "26 GNU.sparse.numblocks=1\n"
+        "25 GNU.sparse.numbytes=6\n"
+        "26 GNU.sparse.offset=2048\n"
+        "15 path=sparse\n",
+    },
+    // 0.0 with a malformed offset
+    {
+        "27 GNU.sparse.size=1048576\n"
+        "26 GNU.sparse.numblocks=1\n"
+        "23 GNU.sparse.offset=x\n"
+        "25 GNU.sparse.numbytes=6\n"
+        "15 path=sparse\n",
+    },
+    // 0.0 with a malformed size
+    {
+        "27 GNU.sparse.size=1048576\n"
+        "26 GNU.sparse.numblocks=1\n"
+        "26 GNU.sparse.offset=2048\n"
+        "26 GNU.sparse.numbytes=-1\n"
+        "15 path=sparse\n",
+    },
+};
+
+/* @Test(dataSource = "test_tar_pax_sparse_bad_keywords_ds") */
+START_PARAMETRIZED_TEST (test_tar_pax_sparse_bad_keywords, test_tar_pax_sparse_bad_keywords_ds)
+{
+    static const guint8 zero_blocks[2 * BLOCKSIZE] = { 0 };
+    GByteArray *archive;
+    char *dir, *path, *archive_path;
+    vfs_path_t *vpath;
+    DIR *d;
+
+    // given: a pax sparse file with a malformed sparse map between two plain ustar files
+    archive = g_byte_array_new ();
+    append_member (archive, "a", REGTYPE, "hello\n", 6);
+    append_member (archive, "PaxHeader/sparse", XHDTYPE, data->xheader, strlen (data->xheader));
+    append_member (archive, "GNUSparseFile.0/sparse", REGTYPE, CHUNK_DATA, sizeof (CHUNK_DATA) - 1);
+    append_member (archive, "z", REGTYPE, "world\n", 6);
+    g_byte_array_append (archive, zero_blocks, sizeof (zero_blocks));
+
+    dir = g_dir_make_tmp ("mctest-XXXXXX", NULL);
+    mctest_assert_not_null (dir);
+    path = g_build_filename (dir, "test.tar", (char *) NULL);
+    mctest_assert_true (
+        g_file_set_contents (path, (const char *) archive->data, (gssize) archive->len, NULL));
+    archive_path = g_strconcat (path, PATH_SEP_STR "utar" VFS_PATH_URL_DELIMITER, (char *) NULL);
+    vpath = vfs_path_from_str (archive_path);
+
+    // when
+    d = mc_opendir (vpath);
+
+    // then: the archive is rejected instead of a crash
+    mctest_assert_null (d);
+
+    // cleanup
+    vfs_path_free (vpath, TRUE);
+    g_free (archive_path);
+    unlink (path);
+    g_free (path);
+    rmdir (dir);
+    g_free (dir);
+    g_byte_array_free (archive, TRUE);
+}
+END_PARAMETRIZED_TEST
+
+/* --------------------------------------------------------------------------------------------- */
+
 /* @DataSource("test_tar_pax_sparse_ds") */
 static const struct test_tar_pax_sparse_ds
 {
@@ -276,6 +358,8 @@ main (void)
     tcase_add_checked_fixture (tc_core, setup, teardown);
 
     // Add new tests here: ***************
+    mctest_add_parameterized_test (tc_core, test_tar_pax_sparse_bad_keywords,
+                                   test_tar_pax_sparse_bad_keywords_ds);
     mctest_add_parameterized_test (tc_core, test_tar_pax_sparse, test_tar_pax_sparse_ds);
     // ***********************************
 
