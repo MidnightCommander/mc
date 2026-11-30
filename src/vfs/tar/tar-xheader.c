@@ -754,11 +754,11 @@ sparse_offset_decoder (struct tar_stat_info *st, const char *keyword, const char
 
     (void) size;
 
-    if (!decode_num (&u, arg, TYPE_MAXIMUM (off_t), keyword))
-        return FALSE;
-
     // the offset starts a chunk, which needs GNU.sparse.numblocks before it
     if (st->sparse_map == NULL)
+        return FALSE;
+
+    if (!decode_num (&u, arg, TYPE_MAXIMUM (off_t), keyword))
         return FALSE;
 
     s.offset = u;
@@ -777,11 +777,11 @@ sparse_numbytes_decoder (struct tar_stat_info *st, const char *keyword, const ch
 
     (void) size;
 
-    if (!decode_num (&u, arg, SIZE_MAX, keyword))
-        return FALSE;
-
     // the size ends the chunk started by GNU.sparse.offset
     if (st->sparse_map == NULL || st->sparse_map->len == 0)
+        return FALSE;
+
+    if (!decode_num (&u, arg, SIZE_MAX, keyword))
         return FALSE;
 
     g_array_index (st->sparse_map, struct sp_array, st->sparse_map->len - 1).numbytes = u;
