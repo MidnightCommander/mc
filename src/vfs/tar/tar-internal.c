@@ -510,7 +510,8 @@ off_from_header (const char *p, size_t s)
 union block *
 tar_find_next_block (tar_super_t *archive)
 {
-    if (current_block == record_end)
+    // after the end of the archive, tar_set_next_block_after() can go past the empty record
+    if (current_block >= record_end)
     {
         if (hit_eof)
             return NULL;
