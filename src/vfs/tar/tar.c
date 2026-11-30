@@ -283,6 +283,10 @@ tar_skip_member (tar_super_t *archive, struct vfs_s_inode *inode)
             inode->user_data = current_stat_info.sparse_map;
             current_stat_info.sparse_map = NULL;
 
+            // without chunks, e.g. if the archive ends in the map, the whole member is a hole
+            if (inode->user_data == NULL)
+                inode->user_data = g_array_new (FALSE, FALSE, sizeof (struct sp_array));
+
             tar_calc_sparse_offsets (inode);
         }
     }
@@ -1202,6 +1206,13 @@ tar_lseek_sparse (vfs_file_handler_t *fh, off_t offset)
             break;
 
         case 0:
+            if (sm->len == 0)
+            {
+                // without chunks, the whole member is a hole
+                offset = fh->ino->data_offset;
+                break;
+            }
+
             chunk = &g_array_index (sm, struct sp_array, sm->len - 1);
             // FIXME: can we seek beyond tar archive EOF here?
             offset = chunk->arch_offset + chunk->numbytes;
