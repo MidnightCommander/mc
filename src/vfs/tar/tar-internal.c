@@ -158,8 +158,9 @@ tar_seek_archive (tar_super_t *archive, off_t size)
     if (size <= skipped)
         return 0;
 
-    // Compute number of records to skip
-    nrec = (size - skipped) / record_size;
+    // Compute number of records to skip, but read the last one: a seek doesn't stop at the end of
+    // a cut-off archive
+    nrec = (size - skipped - 1) / record_size;
     if (nrec == 0)
         return 0;
 
@@ -510,7 +511,8 @@ off_from_header (const char *p, size_t s)
 union block *
 tar_find_next_block (tar_super_t *archive)
 {
-    if (current_block == record_end)
+    // after the end of the archive, tar_set_next_block_after() can go past the empty record
+    if (current_block >= record_end)
     {
         if (hit_eof)
             return NULL;
