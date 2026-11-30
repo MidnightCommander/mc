@@ -289,6 +289,9 @@ tar_skip_member (tar_super_t *archive, struct vfs_s_inode *inode)
 
             tar_calc_sparse_offsets (inode);
         }
+
+        // FALSE if the map or the data is cut off
+        return !hit_eof;
     }
     else if (save_typeflag != DIRTYPE)
     {
@@ -616,6 +619,12 @@ tar_read_header (struct vfs_class *me, struct vfs_s_super *archive)
         current_header = header;
         if (header == NULL)
         {
+            // the archive is cut off after an extended header or a long name of a member
+            if (hit_eof
+                && (next_long_name != NULL || next_long_link != NULL
+                    || current_stat_info.xhdr.buffer != NULL))
+                message (D_ERROR, MSG_ERROR, _ ("Unexpected EOF on archive file"));
+
             status = HEADER_END_OF_FILE;
             goto ret;
         }
@@ -836,7 +845,11 @@ tar_read_header (struct vfs_class *me, struct vfs_s_super *archive)
         if (tar_skip_member (arch, inode))
             status = HEADER_SUCCESS;
         else if (hit_eof)
+        {
+            // the header is good, but the data is cut off: keep the member, and end the archive
+            message (D_ERROR, MSG_ERROR, _ ("Unexpected EOF on archive file"));
             status = HEADER_END_OF_FILE;
+        }
         else
             status = HEADER_FAILURE;
     }
