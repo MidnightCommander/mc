@@ -71,6 +71,16 @@ START_TEST (test_file_history_write_entry)
 END_TEST
 /* --------------------------------------------------------------------------------------------- */
 
+START_TEST (test_parse_entry_empty_name)
+{
+    GList *file_list = NULL;
+
+    file_history_parse_entry (" 1;0;5\n", &file_list);
+    ck_assert_ptr_null (file_list);
+}
+END_TEST
+/* --------------------------------------------------------------------------------------------- */
+
 /* @DataSource("parse_entry_edge_ds") */
 static const struct parse_entry_edge_ds
 {
@@ -81,6 +91,21 @@ static const struct parse_entry_edge_ds
     {
         "ba\\n 1;0;5\n",
         "ba\n",
+        "1;0;5",
+    },
+    {
+        "foo ",
+        "foo",
+        "",
+    },
+    {
+        "foo 1;0;5",
+        "foo",
+        "1;0;5",
+    },
+    {
+        "foo 1;0;5\r\n",
+        "foo",
         "1;0;5",
     },
 };
@@ -113,6 +138,7 @@ main (void)
 
     // Add new tests here: ***************
     tcase_add_test (tc_core, test_file_history_parse_entry);
+    tcase_add_test (tc_core, test_parse_entry_empty_name);
     mctest_add_parameterized_test (tc_core, test_parse_entry_edge, parse_entry_edge_ds);
     tcase_add_test (tc_core, test_file_history_write_entry);
     // ***********************************
