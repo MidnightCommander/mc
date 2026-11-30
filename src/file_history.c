@@ -66,16 +66,14 @@ file_history_parse_entry (const char *buf, GList **file_list)
     file_history_data_t *fhd;
     const char *s = strrchr (buf, *SEPARATOR);
 
-    // Ignore entries without saved file position info in the filepos file
-    if (s == NULL)
+    // Ignore entries without a file name or saved file position info in the filepos file
+    if (s == NULL || s == buf)
         return;
 
     fhd = g_new (file_history_data_t, 1);
     fhd->file_name = str_unescape (buf, s - buf, "", TRUE);
-
-    const size_t len = strlen (s + 1);
-
-    fhd->file_pos = g_strndup (s + 1, len - 1);  // ignore '\n'
+    fhd->file_pos = g_strdup (s + 1);
+    str_rstrip_eol (fhd->file_pos);
 
     *file_list = g_list_prepend (*file_list, fhd);
 }

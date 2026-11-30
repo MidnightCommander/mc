@@ -162,7 +162,8 @@ str_unescape (const char *src, const ssize_t src_len, const char *unescaped_char
 
         g_string_append_c (ret, src[curr_index]);
     }
-    g_string_append_c (ret, src[curr_index]);
+    if (curr_index < src_len1)
+        g_string_append_c (ret, src[curr_index]);
 
     return g_string_free (ret, FALSE);
 }
