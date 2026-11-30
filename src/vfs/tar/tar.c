@@ -1033,7 +1033,7 @@ tar_open_archive (struct vfs_s_super *archive, const vfs_path_t *vpath,
             case HEADER_END_OF_FILE:
             case HEADER_FAILURE:
                 // We are in the middle of a cascade of errors.
-                // AB: FIXME: TODO: show an error message here
+                message (D_ERROR, MSG_ERROR, _ ("Inconsistent tar archive"));
                 return -1;
 
             default:

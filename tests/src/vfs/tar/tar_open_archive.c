@@ -209,8 +209,9 @@ START_PARAMETRIZED_TEST (test_tar_pax_sparse_bad_keywords, test_tar_pax_sparse_b
     // when
     d = mc_opendir (vpath);
 
-    // then: the archive is rejected instead of a crash
+    // then: the archive is rejected with an error message instead of a crash
     mctest_assert_null (d);
+    mctest_assert_not_null (message__text);
 
     // cleanup
     vfs_path_free (vpath, TRUE);
