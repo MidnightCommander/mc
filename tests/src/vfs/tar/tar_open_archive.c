@@ -300,6 +300,16 @@ static const struct test_tar_pax_sparse_ds
         0,
         TRUE,
     },
+    // 1.0 without chunks: the whole file is a hole, and the data in the archive is not used
+    {
+        "22 GNU.sparse.major=1\n"
+        "22 GNU.sparse.minor=0\n"
+        "26 GNU.sparse.name=sparse\n"
+        "31 GNU.sparse.realsize=1048576\n",
+        "0\n",
+        0,
+        TRUE,
+    },
 };
 
 /* @Test(dataSource = "test_tar_pax_sparse_ds") */
