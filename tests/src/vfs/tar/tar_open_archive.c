@@ -601,6 +601,159 @@ END_TEST
 
 /* --------------------------------------------------------------------------------------------- */
 
+/* Append a pax 1.0 sparse member with a chunk of CHUNK_DATA at CHUNK_OFFSET. */
+static void
+append_pax_sparse_member (GByteArray *archive)
+{
+    static const char xheader[] = "22 GNU.sparse.major=1\n"
+                                  "22 GNU.sparse.minor=0\n"
+                                  "26 GNU.sparse.name=sparse\n"
+                                  "31 GNU.sparse.realsize=1048576\n";
+    static const char map[] = "1\n2048\n6\n";
+    GByteArray *content;
+
+    content = g_byte_array_new ();
+    append_data (content, map, sizeof (map) - 1);
+    g_byte_array_append (content, (const guint8 *) CHUNK_DATA, sizeof (CHUNK_DATA) - 1);
+
+    append_member (archive, "PaxHeader/sparse", XHDTYPE, xheader, sizeof (xheader) - 1);
+    append_member (archive, "GNUSparseFile.0/sparse", REGTYPE, (const char *) content->data,
+                   content->len);
+    g_byte_array_free (content, TRUE);
+}
+
+/* --------------------------------------------------------------------------------------------- */
+
+static void
+cut_in_data (GByteArray *archive)
+{
+    char data[2000];
+
+    memset (data, 'x', sizeof (data));
+    append_member (archive, "a", REGTYPE, "hello\n", 6);
+    append_member (archive, "m", REGTYPE, data, sizeof (data));
+    g_byte_array_set_size (archive, archive->len - 2 * BLOCKSIZE);
+}
+
+static void
+cut_in_data_of_first (GByteArray *archive)
+{
+    char data[2000];
+
+    memset (data, 'x', sizeof (data));
+    append_member (archive, "m", REGTYPE, data, sizeof (data));
+    g_byte_array_set_size (archive, archive->len - 2 * BLOCKSIZE);
+}
+
+static void
+cut_in_seeked_data (GByteArray *archive)
+{
+    // the data starts at block 3: tarfs reads 17 blocks of it in the first record of 20 blocks,
+    // and seeks over the rest, which is one whole record
+    const size_t len = 17 * BLOCKSIZE + 20 * BLOCKSIZE;
+    char *data;
+
+    data = g_malloc0 (len);
+    append_member (archive, "a", REGTYPE, "hello\n", 6);
+    append_member (archive, "m", REGTYPE, data, len);
+    g_byte_array_set_size (archive, 20 * BLOCKSIZE);
+    g_free (data);
+}
+
+static void
+cut_in_sparse_data (GByteArray *archive)
+{
+    append_member (archive, "a", REGTYPE, "hello\n", 6);
+    append_pax_sparse_member (archive);
+    g_byte_array_set_size (archive, archive->len - BLOCKSIZE);
+}
+
+static void
+cut_in_sparse_map (GByteArray *archive)
+{
+    append_member (archive, "a", REGTYPE, "hello\n", 6);
+    append_pax_sparse_member (archive);
+    g_byte_array_set_size (archive, archive->len - 2 * BLOCKSIZE);
+}
+
+static void
+cut_after_xheader (GByteArray *archive)
+{
+    append_member (archive, "a", REGTYPE, "hello\n", 6);
+    append_member (archive, "PaxHeader/m", XHDTYPE, "10 path=m\n", 10);
+}
+
+static void
+cut_after_long_name (GByteArray *archive)
+{
+    append_member (archive, "a", REGTYPE, "hello\n", 6);
+    append_member (archive, "././@LongLink", GNUTYPE_LONGNAME, "m", 2);
+}
+
+/* @DataSource("test_tar_cut_off_ds") */
+static const struct test_tar_cut_off_ds
+{
+    void (*build) (GByteArray *archive);
+    const char *listing;
+} test_tar_cut_off_ds[] = {
+    { cut_in_data, "a m " },
+    { cut_in_data_of_first, "m " },
+    { cut_in_seeked_data, "a m " },
+    { cut_in_sparse_data, "a sparse " },
+    { cut_in_sparse_map, "a sparse " },
+    { cut_after_xheader, "a " },
+    { cut_after_long_name, "a " },
+};
+
+/* @Test(dataSource = "test_tar_cut_off_ds") */
+START_PARAMETRIZED_TEST (test_tar_cut_off, test_tar_cut_off_ds)
+{
+    GByteArray *archive;
+    char *dir, *path, *archive_path;
+    vfs_path_t *vpath;
+    DIR *d;
+    struct vfs_dirent *de;
+    GString *listing;
+
+    // given: an archive that ends before the end of its last member
+    archive = g_byte_array_new ();
+    data->build (archive);
+
+    dir = g_dir_make_tmp ("mctest-XXXXXX", NULL);
+    mctest_assert_not_null (dir);
+    path = g_build_filename (dir, "test.tar", (char *) NULL);
+    mctest_assert_true (
+        g_file_set_contents (path, (const char *) archive->data, (gssize) archive->len, NULL));
+    archive_path = g_strconcat (path, PATH_SEP_STR "utar" VFS_PATH_URL_DELIMITER, (char *) NULL);
+    vpath = vfs_path_from_str (archive_path);
+
+    // when
+    listing = g_string_new (NULL);
+    d = mc_opendir (vpath);
+    mctest_assert_not_null (d);
+    while ((de = mc_readdir (d)) != NULL)
+        g_string_append_printf (listing, "%s ", de->d_name);
+    mc_closedir (d);
+
+    // then: one error message, and the members are listed up to the cut-off one
+    ck_assert_int_eq (message__count, 1);
+    mctest_assert_str_eq (message__text, "Unexpected EOF on archive file");
+    mctest_assert_str_eq (listing->str, data->listing);
+
+    // cleanup
+    g_string_free (listing, TRUE);
+    vfs_path_free (vpath, TRUE);
+    g_free (archive_path);
+    unlink (path);
+    g_free (path);
+    rmdir (dir);
+    g_free (dir);
+    g_byte_array_free (archive, TRUE);
+}
+END_PARAMETRIZED_TEST
+
+/* --------------------------------------------------------------------------------------------- */
+
 /* @Test */
 START_TEST (test_tar_parent_dirs)
 {
@@ -674,6 +827,7 @@ main (void)
                                    test_tar_huge_header_size_ds);
     mctest_add_parameterized_test (tc_core, test_tar_bad_header, test_tar_bad_header_ds);
     tcase_add_test (tc_core, test_tar_eof_after_first_record);
+    mctest_add_parameterized_test (tc_core, test_tar_cut_off, test_tar_cut_off_ds);
     tcase_add_test (tc_core, test_tar_parent_dirs);
     // ***********************************
 
