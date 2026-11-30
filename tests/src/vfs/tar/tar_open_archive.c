@@ -50,6 +50,8 @@
 
 // text of the last error message, if any
 static char *message__text = NULL;
+// number of error messages
+static int message__count = 0;
 
 /* @Mock */
 void
@@ -60,6 +62,7 @@ message (int flags, const char *title, const char *text, ...)
     (void) flags;
     (void) title;
 
+    message__count++;
     g_free (message__text);
     va_start (ap, text);
     message__text = g_strdup_vprintf (text, ap);
@@ -89,6 +92,7 @@ teardown (void)
     str_uninit_strings ();
 
     MC_PTR_FREE (message__text);
+    message__count = 0;
 }
 
 /* --------------------------------------------------------------------------------------------- */
@@ -209,8 +213,9 @@ START_PARAMETRIZED_TEST (test_tar_pax_sparse_bad_keywords, test_tar_pax_sparse_b
     // when
     d = mc_opendir (vpath);
 
-    // then: the archive is rejected instead of a crash
+    // then: the archive is rejected with one error message instead of a crash
     mctest_assert_null (d);
+    ck_assert_int_eq (message__count, 1);
 
     // cleanup
     vfs_path_free (vpath, TRUE);
@@ -436,11 +441,95 @@ START_PARAMETRIZED_TEST (test_tar_huge_header_size, test_tar_huge_header_size_ds
     // when
     d = mc_opendir (vpath);
 
-    // then: an error instead of an abort
+    // then: one error message instead of an abort
     mctest_assert_null (d);
-    mctest_assert_not_null (message__text);
+    ck_assert_int_eq (message__count, 1);
 
     // cleanup
+    vfs_path_free (vpath, TRUE);
+    g_free (archive_path);
+    unlink (path);
+    g_free (path);
+    rmdir (dir);
+    g_free (dir);
+    g_byte_array_free (archive, TRUE);
+}
+END_PARAMETRIZED_TEST
+
+/* --------------------------------------------------------------------------------------------- */
+
+/* @DataSource("test_tar_bad_header_ds") */
+static const struct test_tar_bad_header_ds
+{
+    char typeflag;          // type of the members between "a" and "z"
+    int count;              // number of these members
+    gboolean bad_checksum;  // these members have a bad checksum
+    const char *listing;    // NULL if the archive is rejected
+} test_tar_bad_header_ds[] = {
+    // tarfs skips a bad header and reads the members after it
+    { REGTYPE, 1, TRUE, "a z " },
+    // tarfs stops at two bad headers in sequence
+    { REGTYPE, 2, TRUE, NULL },
+    // a hard link to a member that isn't in the archive
+    { LNKTYPE, 1, FALSE, "a z " },
+};
+
+/* @Test(dataSource = "test_tar_bad_header_ds") */
+START_PARAMETRIZED_TEST (test_tar_bad_header, test_tar_bad_header_ds)
+{
+    static const guint8 zero_blocks[2 * BLOCKSIZE] = { 0 };
+    GByteArray *archive;
+    char *dir, *path, *archive_path;
+    vfs_path_t *vpath;
+    DIR *d;
+    GString *listing;
+    int i;
+
+    // given: bad members between two good ones
+    archive = g_byte_array_new ();
+    append_member (archive, "a", REGTYPE, "hello\n", 6);
+    for (i = 0; i < data->count; i++)
+    {
+        append_member (archive, "bad", data->typeflag, "", 0);
+        if (data->bad_checksum)
+            archive->data[archive->len - BLOCKSIZE + offsetof (struct posix_header, chksum)] ^= 1;
+    }
+    append_member (archive, "z", REGTYPE, "world\n", 6);
+    g_byte_array_append (archive, zero_blocks, sizeof (zero_blocks));
+
+    dir = g_dir_make_tmp ("mctest-XXXXXX", NULL);
+    mctest_assert_not_null (dir);
+    path = g_build_filename (dir, "test.tar", (char *) NULL);
+    mctest_assert_true (
+        g_file_set_contents (path, (const char *) archive->data, (gssize) archive->len, NULL));
+    archive_path = g_strconcat (path, PATH_SEP_STR "utar" VFS_PATH_URL_DELIMITER, (char *) NULL);
+    vpath = vfs_path_from_str (archive_path);
+
+    // when
+    listing = g_string_new (NULL);
+    d = mc_opendir (vpath);
+    if (d != NULL)
+    {
+        struct vfs_dirent *de;
+
+        while ((de = mc_readdir (d)) != NULL)
+            g_string_append_printf (listing, "%s ", de->d_name);
+        mc_closedir (d);
+    }
+
+    // then: one error message, and the good members are listed, if the archive is opened
+    ck_assert_int_eq (message__count, 1);
+    if (data->listing == NULL)
+    {
+        mctest_assert_null (d);
+    }
+    else
+    {
+        mctest_assert_str_eq (listing->str, data->listing);
+    }
+
+    // cleanup
+    g_string_free (listing, TRUE);
     vfs_path_free (vpath, TRUE);
     g_free (archive_path);
     unlink (path);
@@ -524,6 +613,7 @@ main (void)
     mctest_add_parameterized_test (tc_core, test_tar_pax_sparse, test_tar_pax_sparse_ds);
     mctest_add_parameterized_test (tc_core, test_tar_huge_header_size,
                                    test_tar_huge_header_size_ds);
+    mctest_add_parameterized_test (tc_core, test_tar_bad_header, test_tar_bad_header_ds);
     tcase_add_test (tc_core, test_tar_parent_dirs);
     // ***********************************
 
