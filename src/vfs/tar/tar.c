@@ -648,7 +648,6 @@ tar_read_header (struct vfs_class *me, struct vfs_s_super *archive)
 
             if (ckd_add (&size, current_stat_info.stat.st_size, 2 * BLOCKSIZE - 1))
             {
-                message (D_ERROR, MSG_ERROR, _ ("Inconsistent tar archive"));
                 status = HEADER_FAILURE;
                 goto ret;
             }
@@ -658,7 +657,6 @@ tar_read_header (struct vfs_class *me, struct vfs_s_super *archive)
             header_copy = g_try_malloc (size + 1);
             if (header_copy == NULL)
             {
-                message (D_ERROR, MSG_ERROR, _ ("Inconsistent tar archive"));
                 status = HEADER_FAILURE;
                 goto ret;
             }
@@ -685,7 +683,6 @@ tar_read_header (struct vfs_class *me, struct vfs_s_super *archive)
                 data_block = tar_find_next_block (arch);
                 if (data_block == NULL)
                 {
-                    message (D_ERROR, MSG_ERROR, _ ("Unexpected EOF on archive file"));
                     status = HEADER_FAILURE;
                     goto ret;
                 }
@@ -710,7 +707,6 @@ tar_read_header (struct vfs_class *me, struct vfs_s_super *archive)
             if (!tar_xheader_read (arch, &current_stat_info.xhdr, header,
                                    OFF_FROM_HEADER (header->header.size)))
             {
-                message (D_ERROR, MSG_ERROR, _ ("Unexpected EOF on archive file"));
                 status = HEADER_FAILURE;
                 goto ret;
             }
@@ -730,7 +726,6 @@ tar_read_header (struct vfs_class *me, struct vfs_s_super *archive)
 
             if (!ok)
             {
-                message (D_ERROR, MSG_ERROR, _ ("Inconsistent tar archive"));
                 status = HEADER_FAILURE;
                 goto ret;
             }
@@ -826,10 +821,7 @@ tar_read_header (struct vfs_class *me, struct vfs_s_super *archive)
 
         status = tar_insert_entry (me, archive, header, &inode);
         if (status != HEADER_SUCCESS)
-        {
-            message (D_ERROR, MSG_ERROR, _ ("Inconsistent tar archive"));
             goto ret;
-        }
 
         if (recent_long_name == next_long_name)
             recent_long_name = NULL;
@@ -1027,13 +1019,15 @@ tar_open_archive (struct vfs_s_super *archive, const vfs_path_t *vpath,
 
             case HEADER_ZERO_BLOCK:
             case HEADER_SUCCESS:
-                // Skipping to next header.
-                break;  // AB: FIXME
+                // Skipping to next header: report it once for the whole cascade.
+                message (D_ERROR, MSG_ERROR,
+                         hit_eof ? _ ("Unexpected EOF on archive file")
+                                 : _ ("Inconsistent tar archive"));
+                break;
 
             case HEADER_END_OF_FILE:
             case HEADER_FAILURE:
-                // We are in the middle of a cascade of errors.
-                message (D_ERROR, MSG_ERROR, _ ("Inconsistent tar archive"));
+                // We are in the middle of a cascade of errors, which is already reported.
                 return -1;
 
             default:
