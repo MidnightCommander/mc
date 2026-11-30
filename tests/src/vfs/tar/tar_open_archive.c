@@ -543,6 +543,65 @@ END_PARAMETRIZED_TEST
 /* --------------------------------------------------------------------------------------------- */
 
 /* @Test */
+START_TEST (test_tar_eof_after_first_record)
+{
+    GByteArray *archive;
+    char *dir, *path, *archive_path;
+    vfs_path_t *vpath;
+    DIR *d;
+    struct vfs_dirent *de;
+    GString *listing;
+    int i;
+
+    // given: members that fill the first record of 20 blocks, a member, and an extended header the
+    // data of which is cut off by the end of the archive
+    archive = g_byte_array_new ();
+    for (i = 0; i < 10; i++)
+    {
+        char name[] = "a0";
+
+        name[1] = (char) ('0' + i);
+        append_member (archive, name, REGTYPE, "hello\n", 6);
+    }
+    append_member (archive, "b", REGTYPE, "", 0);
+    append_member (archive, "PaxHeader/c", XHDTYPE, "13 path=cccc\n", 13);
+    g_byte_array_set_size (archive, archive->len - BLOCKSIZE);
+
+    dir = g_dir_make_tmp ("mctest-XXXXXX", NULL);
+    mctest_assert_not_null (dir);
+    path = g_build_filename (dir, "test.tar", (char *) NULL);
+    mctest_assert_true (
+        g_file_set_contents (path, (const char *) archive->data, (gssize) archive->len, NULL));
+    archive_path = g_strconcat (path, PATH_SEP_STR "utar" VFS_PATH_URL_DELIMITER, (char *) NULL);
+    vpath = vfs_path_from_str (archive_path);
+
+    // when
+    listing = g_string_new (NULL);
+    d = mc_opendir (vpath);
+    mctest_assert_not_null (d);
+    while ((de = mc_readdir (d)) != NULL)
+        g_string_append_printf (listing, "%s ", de->d_name);
+    mc_closedir (d);
+
+    // then: one error message, and the members before the end are listed once
+    ck_assert_int_eq (message__count, 1);
+    mctest_assert_str_eq (listing->str, "a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 b ");
+
+    // cleanup
+    g_string_free (listing, TRUE);
+    vfs_path_free (vpath, TRUE);
+    g_free (archive_path);
+    unlink (path);
+    g_free (path);
+    rmdir (dir);
+    g_free (dir);
+    g_byte_array_free (archive, TRUE);
+}
+END_TEST
+
+/* --------------------------------------------------------------------------------------------- */
+
+/* @Test */
 START_TEST (test_tar_parent_dirs)
 {
     static const guint8 zero_blocks[2 * BLOCKSIZE] = { 0 };
@@ -614,6 +673,7 @@ main (void)
     mctest_add_parameterized_test (tc_core, test_tar_huge_header_size,
                                    test_tar_huge_header_size_ds);
     mctest_add_parameterized_test (tc_core, test_tar_bad_header, test_tar_bad_header_ds);
+    tcase_add_test (tc_core, test_tar_eof_after_first_record);
     tcase_add_test (tc_core, test_tar_parent_dirs);
     // ***********************************
 
