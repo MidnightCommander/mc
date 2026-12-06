@@ -613,7 +613,7 @@ tar_insert_entry (struct vfs_class *me, struct vfs_s_super *archive, union block
 /* --------------------------------------------------------------------------------------------- */
 
 static read_header
-tar_read_header (struct vfs_class *me, struct vfs_s_super *archive)
+tar_read_header (struct vfs_class *me, struct tar_stat_info *info, struct vfs_s_super *archive)
 {
     tar_super_t *arch = TAR_SUPER (archive);
     union block *header;
@@ -628,8 +628,7 @@ tar_read_header (struct vfs_class *me, struct vfs_s_super *archive)
         {
             // the archive is cut off after an extended header or a long name of a member
             if (hit_eof
-                && (next_long_name != NULL || next_long_link != NULL
-                    || current_stat_info.xhdr.buffer != NULL))
+                && (next_long_name != NULL || next_long_link != NULL || info->xhdr.buffer != NULL))
                 message (D_ERROR, MSG_ERROR, _ ("Unexpected EOF on archive file"));
 
             status = HEADER_END_OF_FILE;
@@ -640,14 +639,14 @@ tar_read_header (struct vfs_class *me, struct vfs_s_super *archive)
         if (status != HEADER_SUCCESS)
             goto ret;
 
-        current_stat_info.stat.st_size = OFF_FROM_HEADER (header->header.size);
-        if (current_stat_info.stat.st_size < 0)
+        info->stat.st_size = OFF_FROM_HEADER (header->header.size);
+        if (info->stat.st_size < 0)
         {
             status = HEADER_FAILURE;
             goto ret;
         }
 
-        current_stat_info.skipped = FALSE;
+        info->skipped = FALSE;
 
         tar_decode_header (header, arch);
         tar_fill_stat (archive, header);
@@ -663,7 +662,7 @@ tar_read_header (struct vfs_class *me, struct vfs_s_super *archive)
             if (arch->type == TAR_UNKNOWN)
                 arch->type = TAR_GNU;
 
-            if (ckd_add (&size, current_stat_info.stat.st_size, 2 * BLOCKSIZE - 1))
+            if (ckd_add (&size, info->stat.st_size, 2 * BLOCKSIZE - 1))
             {
                 status = HEADER_FAILURE;
                 goto ret;
@@ -714,7 +713,7 @@ tar_read_header (struct vfs_class *me, struct vfs_s_super *archive)
             }
 
             *bp = '\0';
-            current_stat_info.skipped = TRUE;
+            info->skipped = TRUE;
         }
         else if (header->header.typeflag == XHDTYPE || header->header.typeflag == SOLARIS_XHDTYPE)
         {
@@ -722,7 +721,7 @@ tar_read_header (struct vfs_class *me, struct vfs_s_super *archive)
             // magic: like GNU tar, treat an archive with an extended header as pax, not ustar
             if (arch->type == TAR_UNKNOWN || arch->type == TAR_USTAR)
                 arch->type = TAR_POSIX;
-            if (!tar_xheader_read (arch, &current_stat_info.xhdr, header,
+            if (!tar_xheader_read (arch, &info->xhdr, header,
                                    OFF_FROM_HEADER (header->header.size)))
             {
                 status = HEADER_FAILURE;
@@ -748,7 +747,7 @@ tar_read_header (struct vfs_class *me, struct vfs_s_super *archive)
                 goto ret;
             }
 
-            current_stat_info.skipped = TRUE;
+            info->skipped = TRUE;
         }
         else
             break;
@@ -776,7 +775,7 @@ tar_read_header (struct vfs_class *me, struct vfs_s_super *archive)
            with no data.  */
         case LNKTYPE:
         case SYMTYPE:
-            current_stat_info.stat.st_size = 0;
+            info->stat.st_size = 0;
             break;
 
         default:
@@ -814,8 +813,8 @@ tar_read_header (struct vfs_class *me, struct vfs_s_super *archive)
             recent_long_name = NULL;
         }
 
-        tar_assign_string_dup (&current_stat_info.orig_file_name, file_name);
-        tar_assign_string (&current_stat_info.file_name, file_name);
+        tar_assign_string_dup (&info->orig_file_name, file_name);
+        tar_assign_string (&info->file_name, file_name);
 
         g_free (recent_long_link);
 
@@ -830,36 +829,36 @@ tar_read_header (struct vfs_class *me, struct vfs_s_super *archive)
             recent_long_link = NULL;
         }
 
-        tar_assign_string (&current_stat_info.link_name, link_name);
+        tar_assign_string (&info->link_name, link_name);
 
-        if (current_stat_info.xhdr.buffer != NULL && !tar_xheader_decode (&current_stat_info))
+        if (info->xhdr.buffer != NULL && !tar_xheader_decode (info))
         {
             status = HEADER_FAILURE;
             goto ret;
         }
 
-        if (tar_sparse_member_p (arch, &current_stat_info))
+        if (tar_sparse_member_p (arch, info))
         {
-            if (!tar_sparse_fixup_header (arch, &current_stat_info))
+            if (!tar_sparse_fixup_header (arch, info))
             {
                 status = HEADER_FAILURE;
                 goto ret;
             }
 
-            current_stat_info.is_sparse = TRUE;
+            info->is_sparse = TRUE;
         }
         else
         {
-            current_stat_info.is_sparse = FALSE;
+            info->is_sparse = FALSE;
 
             if (((arch->type == TAR_GNU || arch->type == TAR_OLDGNU)
                  && current_header->header.typeflag == GNUTYPE_DUMPDIR)
-                || current_stat_info.dumpdir != NULL)
-                current_stat_info.is_dumpdir = TRUE;
+                || info->dumpdir != NULL)
+                info->is_dumpdir = TRUE;
         }
 
         // Do this after decoding of all headers occupied with long file/directory name
-        canonicalize_pathname (current_stat_info.file_name);
+        canonicalize_pathname (info->file_name);
 
         status = tar_insert_entry (me, archive, header, &inode);
         if (status != HEADER_SUCCESS)
@@ -1029,7 +1028,7 @@ tar_open_archive (struct vfs_s_super *archive, const vfs_path_t *vpath,
 
         prev_status = status;
         tar_stat_destroy (&current_stat_info);
-        status = tar_read_header (vpath_element->class, archive);
+        status = tar_read_header (vpath_element->class, &current_stat_info, archive);
 
         switch (status)
         {
@@ -1044,7 +1043,7 @@ tar_open_archive (struct vfs_s_super *archive, const vfs_path_t *vpath,
             // Record of zeroes
         case HEADER_ZERO_BLOCK:
             tar_set_next_block_after (current_header);
-            (void) tar_read_header (vpath_element->class, archive);
+            (void) tar_read_header (vpath_element->class, &current_stat_info, archive);
             status = prev_status;
             continue;
 
