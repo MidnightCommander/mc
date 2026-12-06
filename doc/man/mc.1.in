@@ -1074,6 +1074,11 @@ edit it.
 For a single file or directory, the last component of the destination
 is the name of the copy, even if a directory of that name exists.
 To copy into an existing directory, end the destination with a slash.
+If the destination is an existing directory and has no slash at the end,
+Midnight Commander does not replace the directory with a file, and asks
+before it merges a directory into a directory with another name.
+After the error or the answer "No", the dialog opens again with the
+slash added.
 If the
 .I Preallocate space
 (preallocate_space) option is on, Midnight Commander will try to preallocate
