@@ -3132,7 +3132,10 @@ eval_marks (WEdit *edit, off_t *start_mark, off_t *end_mark)
         return FALSE;
     }
 
-    if (edit->end_mark_curs < 0)
+    if (edit->mark2 >= 0)
+        // the selection is complete: its end is mark2 and does not follow the cursor
+        end_mark_curs = edit->mark2;
+    else if (edit->end_mark_curs < 0)
         end_mark_curs = edit->buffer.curs1;
     else
         end_mark_curs = edit->end_mark_curs;

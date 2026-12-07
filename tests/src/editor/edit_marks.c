@@ -273,6 +273,30 @@ END_TEST
 
 /* --------------------------------------------------------------------------------------------- */
 
+/* @Test */
+START_TEST (test_column_block_with_old_end_mark_curs)
+{
+    off_t start_mark, end_mark;
+
+    type_bytes ("abcd\nefgh\n");
+
+    /* A complete column selection of the columns 0 and 1 in two lines: from the 'c' in the
+       first line to the 'e' in the second line. Undo can bring back such marks together
+       with end_mark_curs of some other time. */
+    edit_set_markers (test_edit, 2, 5, 2, 0);
+    test_edit->column_highlight = 1;
+    test_edit->end_mark_curs = 0;
+
+    ck_assert_int_eq (eval_marks (test_edit, &start_mark, &end_mark), TRUE);
+
+    // the block starts at the 'a', not at the 'c'
+    ck_assert_int_eq (start_mark, 0);
+    ck_assert_int_eq (end_mark, 7);
+}
+END_TEST
+
+/* --------------------------------------------------------------------------------------------- */
+
 int
 main (void)
 {
@@ -286,6 +310,7 @@ main (void)
     tcase_add_test (tc_core, test_undo_delete_before_selection);
     tcase_add_test (tc_core, test_end_mark_curs_moves_with_text);
     tcase_add_test (tc_core, test_redo_keeps_marks_in_text);
+    tcase_add_test (tc_core, test_column_block_with_old_end_mark_curs);
     // ***********************************
 
     return mctest_run_all (tc_core);
