@@ -17,7 +17,8 @@ TESTS = \
 	edit_complete_word_cmd \
 	edit_insert_column_of_text \
 	edit_marks \
-	edit_replace_cmd
+	edit_replace_cmd \
+	edit_write_stream
 
 check_PROGRAMS = $(TESTS)
 
@@ -32,3 +33,6 @@ edit_marks_SOURCES = \
 
 edit_replace_cmd_SOURCES = \
 	edit_replace_cmd.c
+
+edit_write_stream_SOURCES = \
+	edit_write_stream.c

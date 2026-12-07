@@ -1900,99 +1900,46 @@ edit_get_write_filter (const vfs_path_t *write_name_vpath, const vfs_path_t *fil
 off_t
 edit_write_stream (WEdit *edit, FILE *f)
 {
-    long i;
+    const char *lb;
+    off_t i;
 
-    if (edit->lb == LB_ASIS)
+    switch (edit->lb)
     {
-        for (i = 0; i < edit->buffer.size; i++)
-            if (fputc (edit_buffer_get_byte (&edit->buffer, i), f) < 0)
-                break;
-        return i;
+    case LB_UNIX:
+        lb = "\n";
+        break;
+    case LB_WIN:
+        lb = "\r\n";
+        break;
+    case LB_MAC:
+        lb = "\r";
+        break;
+    default:
+        lb = NULL;
+        break;
     }
 
-    // change line breaks
     for (i = 0; i < edit->buffer.size; i++)
     {
-        unsigned char c;
+        const int c = edit_buffer_get_byte (&edit->buffer, i);
 
-        c = edit_buffer_get_byte (&edit->buffer, i);
-        if (!(c == '\n' || c == '\r'))
+        if (lb == NULL || (c != '\r' && c != '\n'))
         {
-            // not line break
             if (fputc (c, f) < 0)
                 return i;
         }
         else
-        {  // (c == '\n' || c == '\r')
-            unsigned char c1;
-
-            c1 = edit_buffer_get_byte (&edit->buffer, i + 1);  // next char
-
-            switch (edit->lb)
-            {
-            case LB_UNIX:  // replace "\r\n" or '\r' to '\n'
-                // put one line break unconditionally
-                if (fputc ('\n', f) < 0)
-                    return i;
-
-                i++;  // 2 chars are processed
-
-                if (c == '\r' && c1 == '\n')
-                    // Windows line break; go to the next char
-                    break;
-
-                if (c == '\r' && c1 == '\r')
-                {
-                    // two Macintosh line breaks; put second line break
-                    if (fputc ('\n', f) < 0)
-                        return i;
-                    break;
-                }
-
-                if (fputc (c1, f) < 0)
-                    return i;
-                break;
-
-            case LB_WIN:  // replace '\n' or '\r' to "\r\n"
-                // put one line break unconditionally
-                if (fputc ('\r', f) < 0 || fputc ('\n', f) < 0)
-                    return i;
-
-                if (c == '\r' && c1 == '\n')
-                    // Windows line break; go to the next char
-                    i++;
-                break;
-
-            case LB_MAC:  // replace "\r\n" or '\n' to '\r'
-                // put one line break unconditionally
-                if (fputc ('\r', f) < 0)
-                    return i;
-
-                i++;  // 2 chars are processed
-
-                if (c == '\r' && c1 == '\n')
-                    // Windows line break; go to the next char
-                    break;
-
-                if (c == '\n' && c1 == '\n')
-                {
-                    // two Windows line breaks; put second line break
-                    if (fputc ('\r', f) < 0)
-                        return i;
-                    break;
-                }
-
-                if (fputc (c1, f) < 0)
-                    return i;
-                break;
-            case LB_ASIS:  // default without changes
-            default:
-                break;
-            }
+        {
+            // write each "\r\n", "\r" and "\n" as one line break of the selected type
+            if (fputs (lb, f) < 0)
+                return i;
+            if (c == '\r' && i + 1 < edit->buffer.size
+                && edit_buffer_get_byte (&edit->buffer, i + 1) == '\n')
+                i++;
         }
     }
 
-    return edit->buffer.size;
+    return i;
 }
 
 /* --------------------------------------------------------------------------------------------- */
