@@ -431,6 +431,57 @@ END_TEST
 
 /* --------------------------------------------------------------------------------------------- */
 
+/* @Test */
+START_TEST (test_get_utf_across_gap)
+{
+    edit_buffer_t *buf = &test_edit->buffer;
+    int char_length;
+
+    // the cursor is in U+0438: the gap after the first byte has the second byte of U+0430
+    edit_buffer_insert (buf, 0xD0);
+    edit_buffer_insert (buf, 0xB0);
+    edit_buffer_backspace (buf);
+    edit_buffer_insert_ahead (buf, 0xB8);
+
+    ck_assert_int_eq (edit_buffer_get_utf (buf, 0, &char_length), 0x438);
+    ck_assert_int_eq (char_length, 2);
+}
+END_TEST
+
+/* --------------------------------------------------------------------------------------------- */
+
+/* @Test */
+START_TEST (test_get_utf_across_chunks)
+{
+    const off_t chunk_size = 65536;  // EDIT_BUF_SIZE of editbuffer.c
+    edit_buffer_t *buf = &test_edit->buffer;
+    int char_length;
+
+    // U+0438, filler, U+0438: the text is 1 byte longer than a chunk
+    edit_buffer_insert (buf, 0xD0);
+    edit_buffer_insert (buf, 0xB8);
+    for (off_t i = 2; i < chunk_size - 1; i++)
+        edit_buffer_insert (buf, 'a');
+    edit_buffer_insert (buf, 0xD0);
+    edit_buffer_insert (buf, 0xB8);
+
+    // before the cursor: the first byte of the last character is the last byte of a chunk
+    ck_assert_int_eq (edit_buffer_get_utf (buf, chunk_size - 1, &char_length), 0x438);
+    ck_assert_int_eq (char_length, 2);
+
+    while (buf->curs1 != 0)
+        edit_buffer_insert_ahead (buf, edit_buffer_backspace (buf));
+
+    // after the cursor, the chunks start from the end of the text: the same for the first character
+    ck_assert_int_eq (edit_buffer_get_utf (buf, 0, &char_length), 0x438);
+    ck_assert_int_eq (char_length, 2);
+    ck_assert_int_eq (edit_buffer_get_utf (buf, chunk_size - 1, &char_length), 0x438);
+    ck_assert_int_eq (char_length, 2);
+}
+END_TEST
+
+/* --------------------------------------------------------------------------------------------- */
+
 int
 main (void)
 {
@@ -452,6 +503,8 @@ main (void)
     tcase_add_test (tc_core, test_group_undo_redo_utf8_char);
     tcase_add_test (tc_core, test_redo_deleted_line);
     tcase_add_test (tc_core, test_get_utf_before_gap);
+    tcase_add_test (tc_core, test_get_utf_across_gap);
+    tcase_add_test (tc_core, test_get_utf_across_chunks);
     // ***********************************
 
     return mctest_run_all (tc_core);
