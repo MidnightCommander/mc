@@ -1324,12 +1324,14 @@ edit_do_redo (WEdit *edit)
             b = edit_buffer_get_bol (&edit->buffer, edit->mark1);
             edit->column1 = (long) edit_move_forward3 (edit, b, 0, edit->mark1);
         }
-        else if (ac >= MARK_2 - 2 && ac < KEY_PRESS)
+        else if (ac >= MARK_2 - 2 && ac < MARK_CURS - 2)
         {
             edit->mark2 = ac - MARK_2;
             b = edit_buffer_get_bol (&edit->buffer, edit->mark2);
             edit->column2 = (long) edit_move_forward3 (edit, b, 0, edit->mark2);
         }
+        else if (ac >= MARK_CURS - 2 && ac < KEY_PRESS)
+            edit->end_mark_curs = ac - MARK_CURS;
         // more than one pop usually means something big
         if (count++ != 0)
             edit->force |= REDRAW_PAGE;

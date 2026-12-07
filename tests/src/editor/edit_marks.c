@@ -233,6 +233,46 @@ END_TEST
 
 /* --------------------------------------------------------------------------------------------- */
 
+/* @Test */
+START_TEST (test_redo_keeps_marks_in_text)
+{
+    edit_options.persistent_selections = TRUE;
+
+    type_bytes ("abcdef");
+
+    // select "de"
+    edit_execute_key_command (test_edit, CK_Left, -1);
+    edit_execute_key_command (test_edit, CK_Mark, -1);
+    edit_execute_key_command (test_edit, CK_Left, -1);
+    edit_execute_key_command (test_edit, CK_Left, -1);
+    edit_execute_key_command (test_edit, CK_Mark, -1);
+
+    // type before the selection
+    edit_execute_key_command (test_edit, CK_Left, -1);
+    edit_execute_key_command (test_edit, CK_Left, -1);
+    type_bytes ("x");
+    check_text ("axbcdef");
+
+    edit_execute_key_command (test_edit, CK_Undo, -1);
+    check_text ("abcdef");
+
+    // undo saved the marks for redo: redo must not read end_mark_curs as mark2
+    for (int i = 0; i < 4; i++)
+    {
+        edit_execute_key_command (test_edit, CK_Redo, -1);
+        ck_assert_int_le (test_edit->mark1, test_edit->buffer.size);
+        ck_assert_int_le (test_edit->mark2, test_edit->buffer.size);
+    }
+
+    check_text ("axbcdef");
+    ck_assert_int_eq (test_edit->mark1, 4);
+    ck_assert_int_eq (test_edit->mark2, 6);
+    ck_assert_int_eq (test_edit->end_mark_curs, 6);
+}
+END_TEST
+
+/* --------------------------------------------------------------------------------------------- */
+
 int
 main (void)
 {
@@ -245,6 +285,7 @@ main (void)
     // Add new tests here: ***************
     tcase_add_test (tc_core, test_undo_delete_before_selection);
     tcase_add_test (tc_core, test_end_mark_curs_moves_with_text);
+    tcase_add_test (tc_core, test_redo_keeps_marks_in_text);
     // ***********************************
 
     return mctest_run_all (tc_core);
