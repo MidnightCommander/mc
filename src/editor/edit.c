@@ -1268,7 +1268,6 @@ edit_do_undo (WEdit *edit)
 
 done_undo:
     edit->undo_stack_disable = 0;
-    edit->redo_key_pushed = 0;
 }
 
 /* --------------------------------------------------------------------------------------------- */
@@ -1808,13 +1807,17 @@ edit_insert_column_from_file (WEdit *edit, int file, off_t *start_pos, off_t *en
  *
  * The terminal sends a UTF-8 character one byte at a time. A continuation byte (10xxxxxx)
  * belongs to the key press of the first byte, so undo and redo handle the whole character.
+ *
+ * The value of the byte is sufficient: edit_translate_key() gives a continuation byte to the
+ * editor only after the first byte of a valid character. With an 8-bit terminal or an 8-bit
+ * text, each key is a complete character.
  */
 
 static gboolean
-edit_key_goes_on_char (const WEdit *edit, long command, int char_for_insertion)
+edit_key_goes_on_char (const WEdit *edit, int char_for_insertion)
 {
-    return command == CK_InsertChar && mc_global.utf8_display && edit->utf8
-        && char_for_insertion >= 0x80 && char_for_insertion <= 0xBF;
+    return mc_global.utf8_display && edit->utf8 && char_for_insertion >= 0x80
+        && char_for_insertion <= 0xBF;
 }
 
 /* --------------------------------------------------------------------------------------------- */
@@ -2383,7 +2386,7 @@ edit_push_undo_action (WEdit *edit, long c)
     // all actions of one undo step go to the redo stack under one KEY_PRESS mark
     if (edit->undo_stack_disable)
     {
-        if (!edit->redo_key_pushed)
+        if (edit->redo_key_pushed == 0)
         {
             edit_push_redo_action (edit, KEY_PRESS);
             edit->redo_key_pushed = 1;
@@ -3331,7 +3334,7 @@ edit_execute_key_command (WEdit *edit, long command, int char_for_insertion)
     }
     // record the beginning of a set of editing actions initiated by a key press
     if (command != CK_Undo && command != CK_ExtendedKeyMap
-        && !edit_key_goes_on_char (edit, command, char_for_insertion))
+        && !edit_key_goes_on_char (edit, char_for_insertion))
         edit_push_key_press (edit);
 
     edit_execute_cmd (edit, command, char_for_insertion);
