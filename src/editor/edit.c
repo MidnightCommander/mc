@@ -2595,6 +2595,7 @@ edit_insert (WEdit *edit, int c)
     // update markers
     edit->mark1 += (edit->mark1 > edit->buffer.curs1) ? 1 : 0;
     edit->mark2 += (edit->mark2 > edit->buffer.curs1) ? 1 : 0;
+    edit->end_mark_curs += (edit->end_mark_curs > edit->buffer.curs1) ? 1 : 0;
     edit->last_get_rule += (edit->last_get_rule > edit->buffer.curs1) ? 1 : 0;
 
     edit_buffer_insert (&edit->buffer, c);
@@ -2627,6 +2628,7 @@ edit_insert_ahead (WEdit *edit, int c)
 
     edit->mark1 += (edit->mark1 >= edit->buffer.curs1) ? 1 : 0;
     edit->mark2 += (edit->mark2 >= edit->buffer.curs1) ? 1 : 0;
+    edit->end_mark_curs += (edit->end_mark_curs >= edit->buffer.curs1) ? 1 : 0;
     edit->last_get_rule += (edit->last_get_rule >= edit->buffer.curs1) ? 1 : 0;
 
     edit_buffer_insert_ahead (&edit->buffer, c);
@@ -2671,12 +2673,11 @@ edit_delete (WEdit *edit, gboolean byte_delete)
     for (i = 1; i <= char_length; i++)
     {
         if (edit->mark1 > edit->buffer.curs1)
-        {
             edit->mark1--;
-            edit->end_mark_curs--;
-        }
         if (edit->mark2 > edit->buffer.curs1)
             edit->mark2--;
+        if (edit->end_mark_curs > edit->buffer.curs1)
+            edit->end_mark_curs--;
         if (edit->last_get_rule > edit->buffer.curs1)
             edit->last_get_rule--;
 
@@ -2727,12 +2728,11 @@ edit_backspace (WEdit *edit, gboolean byte_delete)
     for (i = 1; i <= char_length; i++)
     {
         if (edit->mark1 >= edit->buffer.curs1)
-        {
             edit->mark1--;
-            edit->end_mark_curs--;
-        }
         if (edit->mark2 >= edit->buffer.curs1)
             edit->mark2--;
+        if (edit->end_mark_curs >= edit->buffer.curs1)
+            edit->end_mark_curs--;
         if (edit->last_get_rule >= edit->buffer.curs1)
             edit->last_get_rule--;
 
