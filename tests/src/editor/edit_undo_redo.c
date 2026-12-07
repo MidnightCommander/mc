@@ -288,8 +288,85 @@ START_TEST (test_undo_redo_utf8_char)
 
     edit_execute_key_command (test_edit, CK_Redo, -1);
     check_text ("a\xD0\xB8");
+    ck_assert_int_eq (test_edit->buffer.curs1, 3);
     edit_execute_key_command (test_edit, CK_Redo, -1);
     check_text ("a\xD0\xB8\xE6\x97\xA5");
+    ck_assert_int_eq (test_edit->buffer.curs1, 6);
+
+    // the redo of a character is one step for undo
+    edit_execute_key_command (test_edit, CK_Undo, -1);
+    check_text ("a\xD0\xB8");
+    ck_assert_int_eq (test_edit->buffer.curs1, 3);
+}
+END_TEST
+
+/* --------------------------------------------------------------------------------------------- */
+
+/* @Test */
+START_TEST (test_undo_redo_utf8_char_overwrite)
+{
+    type_bytes ("xy");
+    edit_cursor_move (test_edit, -test_edit->buffer.curs1);
+    test_edit->overwrite = 1;
+
+    // U+0438 replaces "x": the editor deletes "x" when the last byte of the character comes.
+    // edit_translate_key() counts the bytes of an incomplete character in charpoint.
+    test_edit->charpoint = 1;
+    edit_execute_key_command (test_edit, CK_InsertChar, 0xD0);
+    test_edit->charpoint = 0;
+    edit_execute_key_command (test_edit, CK_InsertChar, 0xB8);
+    check_text ("\xD0\xB8y");
+
+    edit_execute_key_command (test_edit, CK_Undo, -1);
+    check_text ("xy");
+    ck_assert_int_eq (test_edit->buffer.curs1, 0);
+
+    edit_execute_key_command (test_edit, CK_Redo, -1);
+    check_text ("\xD0\xB8y");
+    ck_assert_int_eq (test_edit->buffer.curs1, 2);
+}
+END_TEST
+
+/* --------------------------------------------------------------------------------------------- */
+
+/* @Test */
+START_TEST (test_undo_8bit_char)
+{
+    // in an 8-bit text, 0xA8 and 0xB8 are characters, not parts of a UTF-8 character
+    test_edit->utf8 = FALSE;
+
+    type_bytes ("a\xA8\xB8");
+    check_text ("a\xA8\xB8");
+
+    edit_execute_key_command (test_edit, CK_Undo, -1);
+    check_text ("a\xA8");
+    edit_execute_key_command (test_edit, CK_Undo, -1);
+    check_text ("a");
+
+    edit_execute_key_command (test_edit, CK_Redo, -1);
+    check_text ("a\xA8");
+    edit_execute_key_command (test_edit, CK_Redo, -1);
+    check_text ("a\xA8\xB8");
+}
+END_TEST
+
+/* --------------------------------------------------------------------------------------------- */
+
+/* @Test */
+START_TEST (test_undo_char_of_8bit_terminal)
+{
+    // an 8-bit terminal sends a character as one key: U+00A9 is not a part of a UTF-8 character
+    mc_global.utf8_display = FALSE;
+
+    edit_execute_key_command (test_edit, CK_InsertChar, 'a');
+    edit_execute_key_command (test_edit, CK_InsertChar, 0xA9);
+    edit_execute_key_command (test_edit, CK_InsertChar, 0xA9);
+    check_text ("a\xA9\xA9");
+
+    edit_execute_key_command (test_edit, CK_Undo, -1);
+    check_text ("a\xA9");
+    edit_execute_key_command (test_edit, CK_Undo, -1);
+    check_text ("a");
 }
 END_TEST
 
@@ -369,6 +446,9 @@ main (void)
     tcase_add_test (tc_core, test_redo_delete_line_break);
     tcase_add_test (tc_core, test_redo_after_load);
     tcase_add_test (tc_core, test_undo_redo_utf8_char);
+    tcase_add_test (tc_core, test_undo_redo_utf8_char_overwrite);
+    tcase_add_test (tc_core, test_undo_8bit_char);
+    tcase_add_test (tc_core, test_undo_char_of_8bit_terminal);
     tcase_add_test (tc_core, test_group_undo_redo_utf8_char);
     tcase_add_test (tc_core, test_redo_deleted_line);
     tcase_add_test (tc_core, test_get_utf_before_gap);
