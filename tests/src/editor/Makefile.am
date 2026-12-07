@@ -18,7 +18,8 @@ TESTS = \
 	edit_insert_column_of_text \
 	edit_marks \
 	edit_replace_cmd \
-	edit_write_stream
+	edit_write_stream \
+	format_paragraph
 
 check_PROGRAMS = $(TESTS)
 
@@ -36,3 +37,6 @@ edit_replace_cmd_SOURCES = \
 
 edit_write_stream_SOURCES = \
 	edit_write_stream.c
+
+format_paragraph_SOURCES = \
+	format_paragraph.c
