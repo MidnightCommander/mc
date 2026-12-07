@@ -28,7 +28,10 @@
 #include "tests/mctest.h"
 
 #include "lib/charsets.h"
+#include "lib/vfs/path.h"
+#include "lib/vfs/vfs.h"
 #include "src/selcodepage.h"
+#include "src/vfs/local/local.c"
 
 #include "src/editor/edit-impl.h"  // edit_cursor_move()
 #include "src/editor/editwidget.h"
@@ -206,6 +209,63 @@ END_TEST
 
 /* --------------------------------------------------------------------------------------------- */
 
+/* @Test */
+START_TEST (test_redo_after_load)
+{
+    // "one two\nthree\n", compressed with gzip
+    static const unsigned char gz[] = {
+        0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x03, 0xcb, 0xcf,
+        0x4b, 0x55, 0x28, 0x29, 0xcf, 0xe7, 0x2a, 0xc9, 0x28, 0x4a, 0x4d, 0xe5,
+        0x02, 0x00, 0xe5, 0x02, 0xd5, 0x41, 0x0e, 0x00, 0x00, 0x00,
+    };
+    char *gzip;
+    char *path = NULL;
+    int fd;
+    edit_arg_t arg;
+    WRect r;
+    WEdit *edit;
+
+    // the editor reads a ".gz" file through gzip, one byte at a time with edit_insert()
+    gzip = g_find_program_in_path ("gzip");
+    if (gzip == NULL)
+        return;
+    g_free (gzip);
+
+    fd = g_file_open_tmp ("mc-test-undo-redo-XXXXXX.gz", &path, NULL);
+    ck_assert_int_ge (fd, 0);
+    close (fd);
+    ck_assert_int_ne (g_file_set_contents (path, (const char *) gz, sizeof (gz), NULL), FALSE);
+
+    vfs_init ();
+    vfs_init_localfs ();
+    vfs_setup_work_dir ();
+
+    arg.file_vpath = vfs_path_from_str (path);
+    arg.line_number = 1;
+    rect_init (&r, 0, 0, 24, 80);
+    edit = edit_init (NULL, &r, &arg);
+    mctest_assert_not_null (edit);
+    group_add_widget (&owner, WIDGET (edit));
+    ck_assert_int_eq (edit->buffer.size, 14);
+
+    // the load is not an action: redo as the first command does nothing
+    edit_execute_key_command (edit, CK_Redo, -1);
+    ck_assert_int_eq (edit->buffer.size, 14);
+    ck_assert_int_eq (edit->buffer.curs1, 0);
+    ck_assert_int_eq (edit->modified, 0);
+
+    edit_clean (edit);
+    group_remove_widget (edit);
+    g_free (edit);
+    vfs_path_free (arg.file_vpath, TRUE);
+    vfs_shut ();
+    unlink (path);
+    g_free (path);
+}
+END_TEST
+
+/* --------------------------------------------------------------------------------------------- */
+
 int
 main (void)
 {
@@ -219,6 +279,7 @@ main (void)
     tcase_add_test (tc_core, test_redo_line_break);
     tcase_add_test (tc_core, test_redo_enter);
     tcase_add_test (tc_core, test_redo_delete_line_break);
+    tcase_add_test (tc_core, test_redo_after_load);
     // ***********************************
 
     return mctest_run_all (tc_core);

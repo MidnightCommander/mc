@@ -439,13 +439,11 @@ edit_load_file (WEdit *edit)
         if (edit->filename_vpath != NULL
             && *(vfs_path_get_by_index (edit->filename_vpath, 0)->path) != '\0')
         {
-            edit->undo_stack_disable = 1;
             if (edit_insert_file (edit, edit->filename_vpath) < 0)
             {
                 edit_clean (edit);
                 return FALSE;
             }
-            edit->undo_stack_disable = 0;
         }
     }
     edit->lb = LB_ASIS;
@@ -2341,6 +2339,10 @@ edit_push_undo_action (WEdit *edit, long c)
 {
     unsigned long sp = edit->undo_stack_pointer;
     unsigned long spm1;
+
+    // the load of a file is not an action of the user: there is nothing to undo or redo
+    if (edit->loading_done == 0)
+        return;
 
     // first enlarge the stack if necessary
     if (sp > edit->undo_stack_size - 10)
