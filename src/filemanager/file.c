@@ -233,6 +233,28 @@ dirsize_status_locate_buttons (dirsize_status_msg_t *dsm)
 
 /* --------------------------------------------------------------------------------------------- */
 
+/**
+ * Default destination of a copy or move: the directory with a trailing separator, and for
+ * a single item (@source is not NULL) its name, to be edited in place.
+ * The separator saves user from occasional file renames (when destination dir is deleted)
+ */
+
+static char *
+build_default_dest (const char *dir, const char *source)
+{
+    const char *sep;
+
+    if (dir == NULL)
+        return NULL;
+
+    sep = *dir == '\0' || IS_PATH_SEP (dir[strlen (dir) - 1]) ? "" : PATH_SEP_STR;
+
+    // panelized panels and the tree give a path, but only the name is copied
+    return g_strconcat (dir, sep, source == NULL ? "" : x_basename (source), (char *) NULL);
+}
+
+/* --------------------------------------------------------------------------------------------- */
+
 static char *
 build_dest (file_op_context_t *ctx, const char *src, const char *dest, FileProgressStatus *status)
 {
@@ -1251,10 +1273,15 @@ move_file_file (const WPanel *panel, file_op_context_t *ctx, const char *s, cons
 
     if (mc_lstat (dst_vpath, &dst_stat) == 0)
     {
+        struct stat link_stat;
+
         if (check_same_file (ctx, s, &src_stat, d, &dst_stat, &return_status))
             goto ret;
 
-        if (S_ISDIR (dst_stat.st_mode))
+        // a symlink to a directory is a directory, as in copy_file_file()
+        if (S_ISDIR (dst_stat.st_mode)
+            || (S_ISLNK (dst_stat.st_mode) && mc_stat (dst_vpath, &link_stat) == 0
+                && S_ISDIR (link_stat.st_mode)))
         {
             message (D_ERROR, MSG_ERROR, _ ("Cannot overwrite directory \"%s\""), d);
             do_refresh ();
@@ -1950,35 +1977,17 @@ static char *
 do_confirm_copy_move (const WPanel *panel, gboolean force_single, const char *source,
                       struct stat *src_stat, file_op_context_t *ctx, gboolean *do_bg)
 {
-    const char *tmp_dest_dir;
     char *dest_dir;
     char *format;
     char *ret;
 
     // Forced single operations default to the original name
     if (force_single)
-        tmp_dest_dir = source;
+        dest_dir = g_strdup (source);
     else if (get_other_type () == view_listing)
-        tmp_dest_dir = vfs_path_as_str (other_panel->cwd_vpath);
+        dest_dir = build_default_dest (vfs_path_as_str (other_panel->cwd_vpath), source);
     else
-        tmp_dest_dir = vfs_path_as_str (panel->cwd_vpath);
-
-    /*
-     * Add trailing backslash only when do non-local ops.
-     * It saves user from occasional file renames (when destination
-     * dir is deleted)
-     */
-    if (!force_single && tmp_dest_dir != NULL && tmp_dest_dir[0] != '\0'
-        && !IS_PATH_SEP (tmp_dest_dir[strlen (tmp_dest_dir) - 1]))
-    {
-        // add trailing separator
-        dest_dir = g_strconcat (tmp_dest_dir, PATH_SEP_STR, (char *) NULL);
-    }
-    else
-    {
-        // just copy
-        dest_dir = g_strdup (tmp_dest_dir);
-    }
+        dest_dir = build_default_dest (vfs_path_as_str (panel->cwd_vpath), source);
 
     if (dest_dir == NULL)
         return NULL;
