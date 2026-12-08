@@ -363,6 +363,9 @@ include toml.syntax
 file .\*\\.(mch|ref|imp)$ B\sFile
 include b.syntax
 
+file (ssh_config|sshd_config)$ OpenSSH\sconfig\sfile
+include ssh.syntax
+
 file ..\*\\.(?i:cfg|cnf|conf)$ Config\sfile
 include conf.syntax
 

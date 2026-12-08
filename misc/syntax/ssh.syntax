@@ -1,0 +1,211 @@
+# OpenSSH client and server configuration files
+# Reference: ssh_config(5), sshd_config(5)
+
+wholechars abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._
+
+caseinsensitive
+
+context default
+# ssh_config(5) keywords
+    keyword whole AddKeysToAgent yellow
+    keyword whole AddressFamily yellow
+    keyword whole BatchMode yellow
+    keyword whole BindAddress yellow
+    keyword whole BindInterface yellow
+    keyword whole CanonicalDomains yellow
+    keyword whole CanonicalizeFallbackLocal yellow
+    keyword whole CanonicalizeHostname yellow
+    keyword whole CanonicalizeMaxDots yellow
+    keyword whole CanonicalizePermittedCNAMEs yellow
+    keyword whole CASignatureAlgorithms yellow
+    keyword whole CertificateFile yellow
+    keyword whole CheckHostIP yellow
+    keyword whole Ciphers yellow
+    keyword whole ClearAllForwardings yellow
+    keyword whole Compression yellow
+    keyword whole ConnectTimeout yellow
+    keyword whole ConnectionAttempts yellow
+    keyword whole ControlMaster yellow
+    keyword whole ControlPath yellow
+    keyword whole ControlPersist yellow
+    keyword whole DynamicForward yellow
+    keyword whole EnableEscapeCommandline yellow
+    keyword whole EnableSSHKeysign yellow
+    keyword whole EscapeChar yellow
+    keyword whole ExitOnForwardFailure yellow
+    keyword whole FingerprintHash yellow
+    keyword whole ForkAfterAuthentication yellow
+    keyword whole ForwardAgent yellow
+    keyword whole ForwardX11 yellow
+    keyword whole ForwardX11Timeout yellow
+    keyword whole ForwardX11Trusted yellow
+    keyword whole GatewayPorts yellow
+    keyword whole GlobalKnownHostsFile yellow
+    keyword whole GSSAPIAuthentication yellow
+    keyword whole GSSAPIClientIdentity yellow
+    keyword whole GSSAPIDelegateCredentials yellow
+    keyword whole GSSAPIKeyExchange yellow
+    keyword whole GSSAPIServerIdentity yellow
+    keyword whole GSSAPITrustDNS yellow
+    keyword whole HashKnownHosts yellow
+    keyword whole Host yellow
+    keyword whole HostbasedAcceptedAlgorithms yellow
+    keyword whole HostbasedAuthentication yellow
+    keyword whole HostKeyAlgorithms yellow
+    keyword whole HostKeyAlias yellow
+    keyword whole Hostname yellow
+    keyword whole IdentitiesOnly yellow
+    keyword whole IdentityAgent yellow
+    keyword whole IdentityFile yellow
+    keyword whole IgnoreUnknown yellow
+    keyword whole Include yellow
+    keyword whole IPQoS yellow
+    keyword whole KbdInteractiveAuthentication yellow
+    keyword whole KbdInteractiveDevices yellow
+    keyword whole KexAlgorithms yellow
+    keyword whole KnownHostsCommand yellow
+    keyword whole LocalCommand yellow
+    keyword whole LocalForward yellow
+    keyword whole LogLevel yellow
+    keyword whole LogVerbose yellow
+    keyword whole MACs yellow
+    keyword whole Match yellow
+    keyword whole NoHostAuthenticationForLocalhost yellow
+    keyword whole NumberOfPasswordPrompts yellow
+    keyword whole ObscureKeystrokeTiming yellow
+    keyword whole PasswordAuthentication yellow
+    keyword whole PermitLocalCommand yellow
+    keyword whole PermitRemoteOpen yellow
+    keyword whole PKCS11Provider yellow
+    keyword whole Port yellow
+    keyword whole PreferredAuthentications yellow
+    keyword whole ProxyCommand yellow
+    keyword whole ProxyJump yellow
+    keyword whole ProxyUseFdpass yellow
+    keyword whole PubkeyAcceptedAlgorithms yellow
+    keyword whole PubkeyAuthentication yellow
+    keyword whole RekeyLimit yellow
+    keyword whole RemoteCommand yellow
+    keyword whole RemoteForward yellow
+    keyword whole RequestTTY yellow
+    keyword whole RequiredRSASize yellow
+    keyword whole SendEnv yellow
+    keyword whole ServerAliveCountMax yellow
+    keyword whole ServerAliveInterval yellow
+    keyword whole SessionType yellow
+    keyword whole SetEnv yellow
+    keyword whole StdinNull yellow
+    keyword whole StreamLocalBindMask yellow
+    keyword whole StreamLocalBindUnlink yellow
+    keyword whole StrictHostKeyChecking yellow
+    keyword whole SyslogFacility yellow
+    keyword whole TCPKeepAlive yellow
+    keyword whole Tag yellow
+    keyword whole Tunnel yellow
+    keyword whole TunnelDevice yellow
+    keyword whole UpdateHostKeys yellow
+    keyword whole User yellow
+    keyword whole UserKnownHostsFile yellow
+    keyword whole VerifyHostKeyDNS yellow
+    keyword whole VisualHostKey yellow
+    keyword whole XAuthLocation yellow
+
+# sshd_config(5) keywords
+    keyword whole AcceptEnv yellow
+    keyword whole AllowAgentForwarding yellow
+    keyword whole AllowGroups yellow
+    keyword whole AllowStreamLocalForwarding yellow
+    keyword whole AllowTcpForwarding yellow
+    keyword whole AllowUsers yellow
+    keyword whole AuthenticationMethods yellow
+    keyword whole AuthorizedKeysCommand yellow
+    keyword whole AuthorizedKeysCommandUser yellow
+    keyword whole AuthorizedKeysFile yellow
+    keyword whole AuthorizedPrincipalsCommand yellow
+    keyword whole AuthorizedPrincipalsCommandUser yellow
+    keyword whole AuthorizedPrincipalsFile yellow
+    keyword whole Banner yellow
+    keyword whole ChrootDirectory yellow
+    keyword whole ClientAliveCountMax yellow
+    keyword whole ClientAliveInterval yellow
+    keyword whole DenyGroups yellow
+    keyword whole DenyUsers yellow
+    keyword whole DisableForwarding yellow
+    keyword whole ExposeAuthInfo yellow
+    keyword whole ForceCommand yellow
+    keyword whole GSSAPICleanupCredentials yellow
+    keyword whole GSSAPIStrictAcceptorCheck yellow
+    keyword whole GSSAPIStoreCredentialsOnRekey yellow
+    keyword whole HostbasedUsesNameFromPacketOnly yellow
+    keyword whole HostCertificate yellow
+    keyword whole HostKey yellow
+    keyword whole HostKeyAgent yellow
+    keyword whole IgnoreRhosts yellow
+    keyword whole IgnoreUserKnownHosts yellow
+    keyword whole KerberosAuthentication yellow
+    keyword whole KerberosGetAFSToken yellow
+    keyword whole KerberosOrLocalPasswd yellow
+    keyword whole KerberosTicketCleanup yellow
+    keyword whole ListenAddress yellow
+    keyword whole LoginGraceTime yellow
+    keyword whole MaxAuthTries yellow
+    keyword whole MaxSessions yellow
+    keyword whole MaxStartups yellow
+    keyword whole ModuliFile yellow
+    keyword whole PermitEmptyPasswords yellow
+    keyword whole PermitListen yellow
+    keyword whole PermitOpen yellow
+    keyword whole PermitRootLogin yellow
+    keyword whole PermitTTY yellow
+    keyword whole PermitTunnel yellow
+    keyword whole PermitUserEnvironment yellow
+    keyword whole PermitUserRC yellow
+    keyword whole PerSourceMaxStartups yellow
+    keyword whole PerSourcePenalties yellow
+    keyword whole PerSourcePenaltyExemptList yellow
+    keyword whole PidFile yellow
+    keyword whole PrintLastLog yellow
+    keyword whole PrintMotd yellow
+    keyword whole RevokedHostKeys yellow
+    keyword whole RevokedKeys yellow
+    keyword whole RDomain yellow
+    keyword whole SecurityKeyProvider yellow
+    keyword whole StrictModes yellow
+    keyword whole Subsystem yellow
+    keyword whole TrustedUserCAKeys yellow
+    keyword whole UnusedConnectionTimeout yellow
+    keyword whole UseDNS yellow
+    keyword whole UsePAM yellow
+    keyword whole VersionAddendum yellow
+    keyword whole X11DisplayOffset yellow
+    keyword whole X11Forwarding yellow
+    keyword whole X11UseLocalhost yellow
+
+# Common values
+    keyword whole yes green
+    keyword whole no green
+    keyword whole ask green
+    keyword whole auto green
+    keyword whole any green
+    keyword whole none green
+    keyword whole delay green
+    keyword whole password green
+    keyword whole publickey green
+    keyword whole keyboard-interactive green
+    keyword whole hostbased green
+    keyword whole gssapi-with-mic green
+    keyword whole prohibit-password green
+    keyword whole without-password green
+    keyword whole forced-commands-only green
+    keyword whole local green
+    keyword whole remote green
+    keyword whole dynamic green
+
+    keyword = brightcyan
+    keyword whole \{-0123456789\}\[0123456789\] brightgreen
+
+context # \n brown
+    spellcheck
+
+context " " green
+    spellcheck
