@@ -135,7 +135,7 @@ static struct xhdr_tab xhdr_tab[] = {
     { "ctime", ctime_decoder, 0 },
     { "gid", gid_decoder, 0 },
 #if 0
-    { "gname",                gname_decoder,            0  },
+    { "gname", gname_decoder, 0  },
 #endif
     { "linkpath", linkpath_decoder, 0 },
     { "mtime", mtime_decoder, 0 },
@@ -143,7 +143,7 @@ static struct xhdr_tab xhdr_tab[] = {
     { "size", size_decoder, 0 },
     { "uid", uid_decoder, 0 },
 #if 0
-    { "uname",                uname_decoder,            0  },
+    { "uname", uname_decoder,0 },
 #endif
 
     // Sparse file handling
@@ -155,7 +155,7 @@ static struct xhdr_tab xhdr_tab[] = {
 
     { "GNU.sparse.size", sparse_size_decoder, XHDR_PROTECTED },
     /* tar 1.14 - 1.15.1 keywords. Multiple instances of these appeared in 'x'
-       headers, and each of them was meaningful. It confilcted with POSIX specs,
+       headers, and each of them was meaningful. It conflicted with POSIX specs,
        which requires that "when extended header records conflict, the last one
        given in the header shall take precedence." */
     { "GNU.sparse.offset", sparse_offset_decoder, XHDR_PROTECTED },
@@ -553,6 +553,11 @@ dumpdir_decoder (struct tar_stat_info *st, const char *keyword, const char *arg,
 {
     (void) keyword;
 
+    /* Like GNU tar, ignore a malformed dumpdir instead of rejecting the whole archive:
+       it is not needed to list or extract the member. */
+    if (!tar_dumpdir_ok (arg, size))
+        return TRUE;
+
 #if GLIB_CHECK_VERSION(2, 68, 0)
     st->dumpdir = g_memdup2 (arg, size);
 #else
@@ -652,14 +657,15 @@ decg (void *data, const char *keyword, const char *value, size_t size)
 static gboolean
 decx (void *data, const char *keyword, const char *value, size_t size)
 {
-    struct keyword_item kp = {
-        .pattern = (char *) keyword,
-        .value = (char *) value,
-    };
+    struct xhdr_tab const *t;
 
-    (void) size;
+    /* Don't use keyword_item_run() here: it passes strlen (value) as the value size,
+       which is wrong for binary values such as GNU.dumpdir that contain NUL bytes. */
+    t = locate_handler (keyword);
+    if (t != NULL)
+        return t->decoder ((struct tar_stat_info *) data, keyword, value, size);
 
-    return keyword_item_run (&kp, data);
+    return TRUE;  // FIXME
 }
 
 /* --------------------------------------------------------------------------------------------- */
@@ -737,9 +743,9 @@ sparse_numblocks_decoder (struct tar_stat_info *st, const char *keyword, const c
         return FALSE;
 
     if (st->sparse_map == NULL)
-        st->sparse_map = g_array_sized_new (FALSE, FALSE, sizeof (struct sp_array), u);
+        st->sparse_map = g_array_new (FALSE, FALSE, sizeof (struct sp_array));
     else
-        g_array_set_size (st->sparse_map, u);
+        g_array_set_size (st->sparse_map, 0);
 
     return TRUE;
 }
@@ -750,15 +756,20 @@ static gboolean
 sparse_offset_decoder (struct tar_stat_info *st, const char *keyword, const char *arg, size_t size)
 {
     uintmax_t u;
-    struct sp_array *s;
+    struct sp_array s;
 
     (void) size;
+
+    // the offset starts a chunk, which needs GNU.sparse.numblocks before it
+    if (st->sparse_map == NULL)
+        return FALSE;
 
     if (!decode_num (&u, arg, TYPE_MAXIMUM (off_t), keyword))
         return FALSE;
 
-    s = &g_array_index (st->sparse_map, struct sp_array, st->sparse_map->len - 1);
-    s->offset = u;
+    s.offset = u;
+    s.numbytes = 0;
+    g_array_append_val (st->sparse_map, s);
     return TRUE;
 }
 
@@ -769,16 +780,17 @@ sparse_numbytes_decoder (struct tar_stat_info *st, const char *keyword, const ch
                          size_t size)
 {
     uintmax_t u;
-    struct sp_array s;
 
     (void) size;
+
+    // the size ends the chunk started by GNU.sparse.offset
+    if (st->sparse_map == NULL || st->sparse_map->len == 0)
+        return FALSE;
 
     if (!decode_num (&u, arg, SIZE_MAX, keyword))
         return FALSE;
 
-    s.offset = 0;
-    s.numbytes = u;
-    g_array_append_val (st->sparse_map, s);
+    g_array_index (st->sparse_map, struct sp_array, st->sparse_map->len - 1).numbytes = u;
     return TRUE;
 }
 
@@ -906,7 +918,9 @@ tar_xheader_read (tar_super_t *archive, struct xheader *xhdr, union block *p, of
         return FALSE;
     size = size_plus_1 - 1;
     xhdr->size = size;
-    xhdr->buffer = g_malloc (size_plus_1);
+    xhdr->buffer = g_try_malloc (size_plus_1);
+    if (xhdr->buffer == NULL)
+        return FALSE;
     xhdr->buffer[size] = '\0';
 
     do
