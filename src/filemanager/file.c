@@ -174,6 +174,13 @@ static const char *prompt_parts[] = {
 
 /*** forward declarations (file scope functions) *************************************************/
 
+#if defined(HAVE_TESTS)
+MC_TESTABLE FileProgressStatus move_file_file (const WPanel *panel, file_op_context_t *ctx,
+                                               const char *s, const char *d);
+MC_TESTABLE FileProgressStatus process_marked_files (WPanel *panel, file_op_context_t *ctx,
+                                                     const char *dest);
+#endif
+
 /*** file scope variables ************************************************************************/
 
 /* the hard link cache */
@@ -1209,7 +1216,7 @@ try_remove_file (file_op_context_t *ctx, const vfs_path_t *vpath, FileProgressSt
  *
  * @return operation result
  */
-static FileProgressStatus
+MC_TESTABLE FileProgressStatus
 move_file_file (const WPanel *panel, file_op_context_t *ctx, const char *s, const char *d)
 {
     struct stat src_stat, dst_stat;
@@ -2208,6 +2215,43 @@ operate_one_file (const WPanel *panel, file_op_context_t *ctx, const char *src,
     }
 
     vfs_path_free (src_vpath, TRUE);
+
+    return value;
+}
+
+/* --------------------------------------------------------------------------------------------- */
+
+/**
+ * Perform the operation on every marked file of the panel.
+ * Remove the mark from each file that was processed completely.
+ *
+ * @return status of the last processed file
+ */
+MC_TESTABLE FileProgressStatus
+process_marked_files (WPanel *panel, file_op_context_t *ctx, const char *dest)
+{
+    FileProgressStatus value = FILE_CONT;
+
+    for (int i = 0; i < panel->dir.len; i++)
+    {
+        const char *source;
+        struct stat src_stat;
+
+        if (panel->dir.list[i].f.marked == 0)
+            continue;  // Skip the unmarked ones
+
+        source = panel->dir.list[i].fname->str;
+        src_stat = panel->dir.list[i].st;
+
+        value = operate_one_file (panel, ctx, source, &src_stat, dest);
+        if (value == FILE_ABORT)
+            break;
+
+        if (value == FILE_CONT)
+            do_file_mark (panel, i, 0);
+
+        mc_refresh ();
+    }
 
     return value;
 }
@@ -3543,7 +3587,6 @@ panel_operate (void *source_panel, FileOperation operation, gboolean force_singl
     vfs_path_t *save_cwd = NULL, *save_dest = NULL;
     struct stat src_stat;
     gboolean ret_val = TRUE;
-    int i;
     FileProgressStatus value;
     file_op_context_t *ctx;
     filegui_dialog_type_t dialog_type = FILEGUI_DIALOG_ONE_ITEM;
@@ -3693,26 +3736,7 @@ panel_operate (void *source_panel, FileOperation operation, gboolean force_singl
         value =
             panel_operate_init_totals (panel, NULL, NULL, ctx, file_op_compute_totals, dialog_type);
         if (value == FILE_CONT)
-            // Loop for every file, perform the actual copy operation
-            for (i = 0; i < panel->dir.len; i++)
-            {
-                const char *source2;
-
-                if (panel->dir.list[i].f.marked == 0)
-                    continue;  // Skip the unmarked ones
-
-                source2 = panel->dir.list[i].fname->str;
-                src_stat = panel->dir.list[i].st;
-
-                value = operate_one_file (panel, ctx, source2, &src_stat, dest);
-                if (value == FILE_ABORT)
-                    break;
-
-                if (value == FILE_CONT)
-                    do_file_mark (panel, i, 0);
-
-                mc_refresh ();
-            }  // Loop for every file
+            process_marked_files (panel, ctx, dest);
     }  // Many entries
 
 clean_up:
