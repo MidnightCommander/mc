@@ -2847,8 +2847,6 @@ open_dest:
                 // dst_write
                 while ((n_written = mc_write (dest_desc, t, (size_t) n_read)) < n_read)
                 {
-                    gboolean write_errno_nospace;
-
                     if (n_written > 0)
                     {
                         n_read -= n_written;
@@ -2856,26 +2854,15 @@ open_dest:
                         continue;
                     }
 
-                    write_errno_nospace = (n_written < 0 && errno == ENOSPC);
-
                     if (ctx->ignore_all)
                         return_status = FILE_IGNORE_ALL;
                     else
                         return_status =
                             file_error (ctx, TRUE, _ ("Cannot write target file\n%s"), dst_path);
 
-                    if (return_status == FILE_IGNORE)
-                    {
-                        if (write_errno_nospace)
-                            goto ret;
-                        break;
-                    }
                     if (return_status == FILE_IGNORE_ALL)
-                    {
                         ctx->ignore_all = TRUE;
-                        if (write_errno_nospace)
-                            goto ret;
-                    }
+                    // the data that was not written is lost: the target file is incomplete
                     if (return_status != FILE_RETRY)
                         goto ret;
                 }

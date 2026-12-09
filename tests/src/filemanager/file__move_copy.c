@@ -139,6 +139,7 @@ mc_refresh (void)
 static int rename__errno;      // if not 0: every rename fails with this error
 static int unlink__errno;      // if not 0: every unlink fails with this error
 static int lstat__fail_count;  // number of the next lstat calls that fail with ENOENT
+static int write__fail_count;  // number of the next write calls that fail with EIO
 
 static int
 test_rename (const vfs_path_t *vpath1, const vfs_path_t *vpath2)
@@ -171,6 +172,17 @@ test_lstat (const vfs_path_t *vpath, struct stat *buf)
     return (-1);
 }
 
+static ssize_t
+test_write (void *data, const char *buf, size_t nbyte)
+{
+    if (write__fail_count == 0)
+        return local_write (data, buf, nbyte);
+
+    write__fail_count--;
+    errno = EIO;
+    return (-1);
+}
+
 /* --------------------------------------------------------------------------------------------- */
 /* fixture                                                                                       */
 /* --------------------------------------------------------------------------------------------- */
@@ -179,6 +191,8 @@ test_lstat (const vfs_path_t *vpath, struct stat *buf)
 #define ERROR_IGNORE 0
 #define ERROR_RETRY  2
 #define ERROR_ABORT  3
+// index of the button of the "Incomplete file was retrieved" dialog, see copy_file_file()
+#define INCOMPLETE_DELETE 0
 
 static char *base_dir, *src_dir, *dst_dir, *dest;
 static WPanel *panel;
@@ -272,10 +286,12 @@ setup (void)
     vfs_local_ops->rename = test_rename;
     vfs_local_ops->unlink = test_unlink;
     vfs_local_ops->lstat = test_lstat;
+    vfs_local_ops->write = test_write;
 
     rename__errno = 0;
     unlink__errno = 0;
     lstat__fail_count = 0;
+    write__fail_count = 0;
 
     query_replace__name = NULL;
     query_replace__return_value = FILE_CONT;
@@ -451,6 +467,37 @@ START_TEST (test_move_cannot_remove_source)
 END_TEST
 
 /* --------------------------------------------------------------------------------------------- */
+
+static const FileOperation test_write_error_ds[] = {
+    OP_COPY,
+    OP_MOVE,
+};
+
+/* A write to the target file fails, answer "Ignore": the source file and its mark must stay */
+START_TEST (test_write_error)
+{
+    // given
+    make_file (src_dir, "a.txt", "a-src");
+    panel_add_marked ("a.txt");
+    context_new (test_write_error_ds[_i]);
+    rename__errno = EXDEV;
+    write__fail_count = 1;
+    query_dialog__return_values[0] = ERROR_IGNORE;
+    query_dialog__return_values[1] = INCOMPLETE_DELETE;
+
+    // when
+    const FileProgressStatus status = operate_marked_files (panel, ctx, dest);
+
+    // then
+    ck_assert_int_eq (status, FILE_IGNORE);
+    ck_assert_int_eq (query_dialog__call_count, 2);
+    assert_file (src_dir, "a.txt", "a-src");
+    assert_file (dst_dir, "a.txt", NULL);
+    ck_assert_int_eq (panel->marked, 1);
+}
+END_TEST
+
+/* --------------------------------------------------------------------------------------------- */
 /* move_file_file()                                                                              */
 /* --------------------------------------------------------------------------------------------- */
 
@@ -549,6 +596,7 @@ main (void)
     mctest_add_parameterized_test (tc_core, test_skip_overwrite, test_skip_overwrite_ds);
     mctest_add_parameterized_test (tc_core, test_abort_overwrite, test_skip_overwrite_ds);
     tcase_add_test (tc_core, test_move_cannot_remove_source);
+    mctest_add_parameterized_test (tc_core, test_write_error, test_write_error_ds);
     mctest_add_parameterized_test (tc_core, test_move_file_status, test_move_file_status_ds);
     // ***********************************
 
