@@ -1291,7 +1291,11 @@ move_file_file (const WPanel *panel, file_op_context_t *ctx, const char *s, cons
         }
 
         if (mc_rename (src_vpath, dst_vpath) == 0)
+        {
+            // drop FILE_RETRY of a successful retry of mc_lstat()
+            return_status = FILE_CONT;
             goto ret;
+        }
     }
 #if 0
     /* Comparison to EXDEV seems not to work in nfs if you're moving from
@@ -1362,8 +1366,11 @@ ret:
     {
         // if copy_done == TRUE, progress_update_one() was called in copy_file_file()
         if (!copy_done)
-            progress_update_one (TRUE, ctx, src_stat.st_size);
-        return_status = file_progress_check_buttons (ctx);
+        {
+            progress_update_one (return_status == FILE_CONT, ctx, src_stat.st_size);
+            if (return_status == FILE_CONT)
+                return_status = file_progress_check_buttons (ctx);
+        }
     }
 ret_fast:
     vfs_path_free (src_vpath, TRUE);
