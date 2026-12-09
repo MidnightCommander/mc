@@ -1360,10 +1360,17 @@ retry_src_remove:
 ret:
     if (return_status != FILE_ABORT)
     {
+        FileProgressStatus buttons;
+
         // if copy_done == TRUE, progress_update_one() was called in copy_file_file()
         if (!copy_done)
             progress_update_one (TRUE, ctx, src_stat.st_size);
-        return_status = file_progress_check_buttons (ctx);
+
+        buttons = file_progress_check_buttons (ctx);
+        // keep SKIP/IGNORE from an early exit so that panel_operate() leaves the file tagged;
+        // only a pressed Abort button overrides it
+        if (return_status == FILE_CONT || buttons == FILE_ABORT)
+            return_status = buttons;
     }
 ret_fast:
     vfs_path_free (src_vpath, TRUE);
