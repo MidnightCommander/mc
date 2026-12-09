@@ -170,7 +170,7 @@ void file_progress_ui_destroy (file_op_context_t *ctx);
 char *file_mask_dialog (file_op_context_t *ctx, gboolean only_one, const char *format,
                         const void *text, const char *def_text, gboolean *do_bg);
 
-FileProgressStatus file_progress_check_buttons (file_op_context_t *ctx);
+MC_MOCKABLE FileProgressStatus file_progress_check_buttons (file_op_context_t *ctx);
 
 void file_progress_show (file_op_context_t *ctx, off_t done, off_t total, const char *stalled_msg,
                          gboolean force_update);
@@ -183,10 +183,9 @@ gboolean file_progress_show_deleting (file_op_context_t *ctx, const vfs_path_t *
                                       size_t *count);
 
 /* The following functions are implemented separately by each port */
-FileProgressStatus file_progress_real_query_replace (file_op_context_t *ctx,
-                                                     enum OperationMode mode, const char *src,
-                                                     struct stat *src_stat, const char *dst,
-                                                     struct stat *dst_stat);
+MC_MOCKABLE FileProgressStatus
+file_progress_real_query_replace (file_op_context_t *ctx, enum OperationMode mode, const char *src,
+                                  struct stat *src_stat, const char *dst, struct stat *dst_stat);
 
 /*** inline functions ****************************************************************************/
 
