@@ -1291,7 +1291,11 @@ move_file_file (const WPanel *panel, file_op_context_t *ctx, const char *s, cons
         }
 
         if (mc_rename (src_vpath, dst_vpath) == 0)
+        {
+            // drop FILE_RETRY of a successful retry of mc_lstat()
+            return_status = FILE_CONT;
             goto ret;
+        }
     }
 #if 0
     /* Comparison to EXDEV seems not to work in nfs if you're moving from
