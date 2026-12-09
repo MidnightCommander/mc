@@ -17,6 +17,7 @@ TESTS = \
 	examine_cd \
 	exec_get_export_variables_ext \
 	ext__exec_make_shell_string \
+	file__move_copy \
 	filegui_is_wildcarded \
 	get_random_hint \
 	has_unquoted_metacharacters
@@ -34,6 +35,9 @@ exec_get_export_variables_ext_SOURCES = \
 
 ext__exec_make_shell_string_SOURCES = \
 	ext__exec_make_shell_string.c
+
+file__move_copy_SOURCES = \
+	file__move_copy.c
 
 get_random_hint_SOURCES = \
 	get_random_hint.c
