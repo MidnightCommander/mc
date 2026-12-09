@@ -512,6 +512,9 @@ START_PARAMETRIZED_TEST (test_move_file_status, test_move_file_status_ds)
     // then
     ck_assert_msg (status == data->expected_status, "%s: status is %d, must be %d", data->name,
                    (int) status, (int) data->expected_status);
+    // the progress must not get more bytes than the size of the file
+    ck_assert_msg (ctx->total_progress_bytes <= 5, "%s: progress is %ju bytes", data->name,
+                   ctx->total_progress_bytes);
     if (data->expected_moved)
     {
         assert_file (src_dir, "a.txt", NULL);

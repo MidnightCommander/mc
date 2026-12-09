@@ -1253,7 +1253,11 @@ move_file_file (const WPanel *panel, file_op_context_t *ctx, const char *s, cons
         }
 
         if (return_status != FILE_RETRY)
-            goto ret;
+        {
+            // unknown size
+            progress_update_one (FALSE, ctx, 0);
+            goto ret_fast;
+        }
     }
 
     if (mc_lstat (dst_vpath, &dst_stat) == 0)
