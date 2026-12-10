@@ -21,10 +21,18 @@ TESTS = \
 	get_random_hint \
 	has_unquoted_metacharacters
 
+if USE_INTERNAL_EDIT
+TESTS += \
+	edit_file_at_line
+endif
+
 check_PROGRAMS = $(TESTS)
 
 cd_to_SOURCES = \
 	cd_to.c
+
+edit_file_at_line_SOURCES = \
+	edit_file_at_line.c
 
 examine_cd_SOURCES = \
 	examine_cd.c
