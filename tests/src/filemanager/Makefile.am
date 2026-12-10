@@ -20,7 +20,8 @@ TESTS = \
 	file__move_copy \
 	filegui_is_wildcarded \
 	get_random_hint \
-	has_unquoted_metacharacters
+	has_unquoted_metacharacters \
+	update_panels
 
 check_PROGRAMS = $(TESTS)
 
@@ -47,3 +48,6 @@ filegui_is_wildcarded_SOURCES = \
 
 has_unquoted_metacharacters_SOURCES = \
 	has_unquoted_metacharacters.c
+
+update_panels_SOURCES = \
+	update_panels.c
