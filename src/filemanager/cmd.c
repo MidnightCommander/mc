@@ -713,11 +713,6 @@ edit_file_at_line (const vfs_path_t *what_vpath, gboolean internal, long start_l
 
         execute_external_editor_or_viewer (editor, what_vpath, start_line);
     }
-
-    // The file may have changed: let listeners (e.g. Quick view) reload the current entry.
-    execute_hooks (select_file_hook);
-    // They draw directly to the screen: restore dialogs on top of them (e.g. Find File).
-    do_refresh ();
 }
 
 /* --------------------------------------------------------------------------------------------- */

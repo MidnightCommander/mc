@@ -1,5 +1,5 @@
 /*
-   src/filemanager - tests for edit_file_at_line() function
+   src/filemanager - tests for update_panels() function
 
    Copyright (C) 2026
    Free Software Foundation, Inc.
@@ -24,28 +24,35 @@
 
 #include "tests/mctest.h"
 
-#include "src/vfs/local/local.h"
-
-/* The real edit_file() can't be replaced at link time: editwidget.o is linked in
-   anyway for its other symbols. Redirect the call in cmd.c to the mock instead. */
-#define edit_file edit_file__mock
-#include "src/filemanager/cmd.c"
+/* The real functions read the static panels[] of layout.c, and layout.o is linked in
+   anyway for its other symbols. Redirect the calls in panel.c to the mocks instead. */
+#define get_panel_type   get_panel_type__mock
+#define get_panel_widget get_panel_widget__mock
+#include "src/filemanager/panel.c"
 
 /* --------------------------------------------------------------------------------------------- */
 
-static int edit_file__calls;
+static WPanel file_list;
 static int hook__calls;
-static int hook_calls_at_edit_file;
 
 /* @Mock */
-gboolean
-edit_file (const edit_arg_t *arg)
+panel_view_mode_t
+get_panel_type (int idx)
 {
-    (void) arg;
+    (void) idx;
 
-    edit_file__calls++;
-    hook_calls_at_edit_file = hook__calls;
-    return TRUE;
+    return view_quick;  // update_panels() has no file list to read again
+}
+
+/* --------------------------------------------------------------------------------------------- */
+
+/* @Mock */
+Widget *
+get_panel_widget (int idx)
+{
+    (void) idx;
+
+    return WIDGET (&file_list);
 }
 
 /* --------------------------------------------------------------------------------------------- */
@@ -63,12 +70,9 @@ count_hook (void *data)
 static void
 setup (void)
 {
-    edit_file__calls = 0;
     hook__calls = 0;
-    hook_calls_at_edit_file = 0;
-    str_init_strings (NULL);
-    vfs_init ();
-    vfs_init_localfs ();
+    memset (&file_list, 0, sizeof (file_list));
+    file_list.is_panelized = TRUE;  // update_panels() does not change the directory
     add_hook (&select_file_hook, count_hook, NULL);
 }
 
@@ -78,24 +82,29 @@ static void
 teardown (void)
 {
     delete_hook (&select_file_hook, count_hook);
-    vfs_shut ();
-    str_uninit_strings ();
 }
 
 /* --------------------------------------------------------------------------------------------- */
 
-/* Regression test for #4939: Quick view must be refreshed after the editor returns. */
-START_TEST (test_select_file_hook_runs_after_internal_editor)
+/* Regression test for #4939: Quick view must be reloaded when the panels are updated. */
+START_TEST (test_select_file_hook_runs_if_file_list_has_focus)
 {
-    vfs_path_t *vpath;
+    WIDGET (&file_list)->state = WST_FOCUSED;
 
-    vpath = vfs_path_from_str ("/tmp/some_file");
-    edit_file_at_line (vpath, TRUE, 1);
-    vfs_path_free (vpath, TRUE);
+    update_panels (UP_OPTIMIZE, UP_KEEPSEL);
 
-    ck_assert_int_eq (edit_file__calls, 1);
-    ck_assert_int_eq (hook_calls_at_edit_file, 0);  // hook runs after the editor, not before
     ck_assert_int_eq (hook__calls, 1);
+}
+END_TEST
+
+/* --------------------------------------------------------------------------------------------- */
+
+/* Quick view has the focus: keep its position and its unsaved changes. */
+START_TEST (test_select_file_hook_does_not_run_if_file_list_has_no_focus)
+{
+    update_panels (UP_OPTIMIZE, UP_KEEPSEL);
+
+    ck_assert_int_eq (hook__calls, 0);
 }
 END_TEST
 
@@ -110,7 +119,8 @@ main (void)
     tcase_add_checked_fixture (tc_core, setup, teardown);
 
     // Add new tests here: ***************
-    tcase_add_test (tc_core, test_select_file_hook_runs_after_internal_editor);
+    tcase_add_test (tc_core, test_select_file_hook_runs_if_file_list_has_focus);
+    tcase_add_test (tc_core, test_select_file_hook_does_not_run_if_file_list_has_no_focus);
     // ***********************************
 
     return mctest_run_all (tc_core);

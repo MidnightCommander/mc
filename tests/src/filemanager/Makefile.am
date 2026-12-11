@@ -19,20 +19,13 @@ TESTS = \
 	ext__exec_make_shell_string \
 	filegui_is_wildcarded \
 	get_random_hint \
-	has_unquoted_metacharacters
-
-if USE_INTERNAL_EDIT
-TESTS += \
-	edit_file_at_line
-endif
+	has_unquoted_metacharacters \
+	update_panels
 
 check_PROGRAMS = $(TESTS)
 
 cd_to_SOURCES = \
 	cd_to.c
-
-edit_file_at_line_SOURCES = \
-	edit_file_at_line.c
 
 examine_cd_SOURCES = \
 	examine_cd.c
@@ -51,3 +44,6 @@ filegui_is_wildcarded_SOURCES = \
 
 has_unquoted_metacharacters_SOURCES = \
 	has_unquoted_metacharacters.c
+
+update_panels_SOURCES = \
+	update_panels.c
