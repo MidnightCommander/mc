@@ -76,6 +76,8 @@
 
 /*** forward declarations (file scope functions) *************************************************/
 
+static gboolean mcview_ok_to_quit (WView *view);
+
 /*** file scope variables ************************************************************************/
 
 /* --------------------------------------------------------------------------------------------- */
@@ -154,6 +156,10 @@ mcview_hook (void *v)
 
     fe = panel_current_entry (panel);
     if (fe == NULL)
+        return;
+
+    // Ask before the panel reload drops unsaved hex edits
+    if (!mcview_ok_to_quit (view))
         return;
 
     mcview_done (view);
