@@ -221,7 +221,9 @@ execute_cleanup_with_vfs_arg (const vfs_path_t *filename_vpath, vfs_path_t **loc
          * below unnecessary.
          */
         mc_stat (*localcopy_vpath, &st);
+
         const gboolean file_changed = *mtime != st.st_mtime;
+
         mc_ungetlocalcopy (filename_vpath, *localcopy_vpath, file_changed);
         vfs_path_free (*localcopy_vpath, TRUE);
         *localcopy_vpath = NULL;
