@@ -486,7 +486,7 @@ START_TEST (test_write_error)
     query_dialog__return_values[1] = INCOMPLETE_DELETE;
 
     // when
-    const FileProgressStatus status = operate_marked_files (panel, ctx, dest);
+    const FileProgressStatus status = process_marked_files (panel, ctx, dest);
 
     // then
     ck_assert_int_eq (status, FILE_IGNORE);
