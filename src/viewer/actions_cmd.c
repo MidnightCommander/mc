@@ -166,8 +166,8 @@ mcview_hook (void *v)
     mcview_init (view);
     mcview_load (view, 0, fe->fname->str, 0, 0, 0);
 
-    // A deferred call can occur below another dialog: that dialog redraws us when it closes.
-    if (top_dlg != NULL && DIALOG (top_dlg->data) == filemanager)
+    // A deferred call can occur below another dialog: that dialog redraws us when it closes
+    if (top_dlg != NULL && DIALOG (top_dlg->data) == DIALOG (WIDGET (view)->owner))
         mcview_display (view);
 }
 
