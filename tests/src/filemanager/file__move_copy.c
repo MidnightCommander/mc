@@ -282,6 +282,7 @@ setup (void)
     vfs_init ();
     vfs_init_localfs ();
     vfs_setup_work_dir ();
+    mc_global.vfs.file_cloning = FALSE;
 
     vfs_local_ops->rename = test_rename;
     vfs_local_ops->unlink = test_unlink;
