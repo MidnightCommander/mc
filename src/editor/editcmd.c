@@ -235,6 +235,7 @@ edit_save_file (WEdit *edit, const vfs_path_t *filename_vpath)
     {
         if (this_save_mode == EDIT_QUICK_SAVE && edit->skip_detach_prompt == 0 && sb.st_nlink > 1)
         {
+            query_set_sel (2);
             rv =
                 edit_query_dialog3 (_ ("Warning"), _ ("File has hard-links. Detach before saving?"),
                                     _ ("&Yes"), _ ("&No"), _ ("&Cancel"));
