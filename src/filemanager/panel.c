@@ -5113,6 +5113,11 @@ update_panels (panel_update_flags_t flags, const char *current_file)
 
     if (!panel->is_panelized)
         (void) mc_chdir (panel->cwd_vpath);
+
+    // The current file may have changed too: let listeners (e.g. Quick view) reload it, but
+    // not while the user works in a listener: it reloads when the focus returns to the list.
+    if (widget_get_state (WIDGET (panel), WST_FOCUSED))
+        execute_hooks (select_file_hook);
 }
 
 /* --------------------------------------------------------------------------------------------- */

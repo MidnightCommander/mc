@@ -76,6 +76,8 @@
 
 /*** forward declarations (file scope functions) *************************************************/
 
+static gboolean mcview_ok_to_quit (WView *view);
+
 /*** file scope variables ************************************************************************/
 
 /* --------------------------------------------------------------------------------------------- */
@@ -156,10 +158,17 @@ mcview_hook (void *v)
     if (fe == NULL)
         return;
 
+    // Ask before the panel reload drops unsaved hex edits
+    if (!mcview_ok_to_quit (view))
+        return;
+
     mcview_done (view);
     mcview_init (view);
     mcview_load (view, 0, fe->fname->str, 0, 0, 0);
-    mcview_display (view);
+
+    // A deferred call can occur below another dialog: that dialog redraws us when it closes
+    if (top_dlg != NULL && DIALOG (top_dlg->data) == DIALOG (WIDGET (view)->owner))
+        mcview_display (view);
 }
 
 /* --------------------------------------------------------------------------------------------- */

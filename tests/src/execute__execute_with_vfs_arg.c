@@ -183,8 +183,34 @@ START_TEST (the_file_is_remote)
 
     mctest_assert_true (vfs_path_equal (mc_ungetlocalcopy__local_vpath__captured, local_vpath));
 
+    ck_assert_int_eq (update_panels__calls, 0);
+
     vfs_path_free (filename_vpath, TRUE);
     vfs_path_free (local_vpath, TRUE);
+}
+END_TEST
+
+/* --------------------------------------------------------------------------------------------- */
+
+/* @Test */
+START_TEST (the_file_is_remote_and_changed)
+{
+    // given
+    vfs_path_t *filename_vpath;
+
+    filename_vpath = vfs_path_from_str ("/ftp://some.host/editme.txt");
+
+    vfs_file_is_local__return_value = FALSE;
+    mc_getlocalcopy__return_value = vfs_path_from_str ("/tmp/blabla-editme.txt");
+    mc_stat__st_mtime__step = 1;
+
+    // when
+    execute_with_vfs_arg ("cmd_for_remote_file", filename_vpath);
+
+    // then
+    ck_assert_int_eq (update_panels__calls, 1);
+
+    vfs_path_free (filename_vpath, TRUE);
 }
 END_TEST
 
@@ -204,6 +230,7 @@ main (void)
     tcase_add_test (tc_core, the_file_is_remote_but_empty);
     tcase_add_test (tc_core, the_file_is_remote_fail_to_create_local_copy);
     tcase_add_test (tc_core, the_file_is_remote);
+    tcase_add_test (tc_core, the_file_is_remote_and_changed);
     // ***********************************
 
     return mctest_run_all (tc_core);
