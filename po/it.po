@@ -604,7 +604,7 @@ msgid "Starting linear transfer..."
 msgstr "Inizio trasferimento lineare..."
 
 msgid "Getting file"
-msgstr "Scaricamento file"
+msgstr "Download file"
 
 #, c-format
 msgid ""
