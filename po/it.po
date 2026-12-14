@@ -16,8 +16,8 @@ msgstr ""
 "Project-Id-Version: Midnight Commander\n"
 "Report-Msgid-Bugs-To: https://github.com/MidnightCommander/mc/issues\n"
 "POT-Creation-Date: 2026-03-01 11:35+0300\n"
-"PO-Revision-Date: 2010-12-29 10:19+0000\n"
-"Last-Translator: Marco Ciampa <ciampix@posteo.net>, 2023,2025\n"
+"PO-Revision-Date: 2026-12-14 17:00+0100\n"
+"Last-Translator: Pierfrancesco Passerini <pierop@proton.me>, 2026\n"
 "Language-Team: Italian (http://app.transifex.com/mc/mc/language/it/)\n"
 "Language: it\n"
 "MIME-Version: 1.0\n"
@@ -28,7 +28,7 @@ msgstr ""
 
 # "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 msgid "No translation"
-msgstr "No traduzione"
+msgstr "Nessuna traduzione"
 
 msgid "Warning: cannot load codepages list"
 msgstr "Attenzione: impossibile caricare l'elenco delle codepage"
@@ -54,15 +54,15 @@ msgstr "Controllare i dati in ingresso! Alcuni parametri sono NULL!"
 
 #, c-format
 msgid "Unable to create group '%s' for events!"
-msgstr "Non posso creare il gruppo \"%s\" per gli eventi!"
+msgstr "Non posso creare il gruppo '%s' per gli eventi!"
 
 #, c-format
 msgid "Unable to create event '%s'!"
-msgstr "Non posso creare l'evento \"%s\"!"
+msgstr "Non posso creare l'evento '%s'!"
 
 #, c-format
 msgid "Copyright (C) 1996-%zu the Free Software Foundation"
-msgstr ""
+msgstr "Copyright (C) 1996-%zu Free Software Foundation"
 
 #, c-format
 msgid ""
@@ -70,7 +70,7 @@ msgid ""
 "User: %s\n"
 "Process ID: %d"
 msgstr ""
-"Il file \"%s\" è già stato modificato\n"
+"Il file \"%s\" è in fase di modifica.\n"
 "Utente: %s\n"
 "ID Processo: %d"
 
@@ -94,8 +94,7 @@ msgid ""
 "Number out of range (should be in byte range, 0 <= n <= 0xFF, expressed in "
 "hex)"
 msgstr ""
-"Numero fuori range (dovrebbe entrare in un byte, 0 <= n <= 0xFF, in "
-"esadecimale)"
+"Numero fuori range (dovrebbe entrare in un byte, 0 <= n <= 0xFF, in esadecimale)"
 
 msgid "Invalid character"
 msgstr "Carattere non valido"
@@ -107,22 +106,20 @@ msgstr "Virgolette non corrispondenti"
 msgid ""
 "Hex pattern error at position %d:\n"
 "%s."
-msgstr ""
-"Errore esadecimale alla posizione %d:\n"
-"%s."
+msgstr "Errore esadecimale alla posizione %d:\n%s."
 
 msgid "Search string not found"
-msgstr " Stringa cercata non trovata "
+msgstr "Stringa cercata non trovata"
 
 msgid "Not implemented yet"
-msgstr " Non ancora implementato "
+msgstr "Non ancora implementato"
 
 msgid "Num of replace tokens not equal to num of found tokens"
-msgstr "Numero di rimpiazzi diverso dalle voci trovate"
+msgstr "Numero di elementi da sostituire diverso da quelli trovati"
 
 #, c-format
 msgid "Invalid token number %d"
-msgstr " Numero token non valido %d "
+msgstr "Numero token non valido %d"
 
 msgid "Regular expression error"
 msgstr "Errore espressione regolare"
@@ -134,7 +131,7 @@ msgid "Re&gular expression"
 msgstr "Espressione re&golare"
 
 msgid "He&xadecimal"
-msgstr "Esadecimale"
+msgstr "E&sadecimale"
 
 msgid "Wil&dcard search"
 msgstr "Ricerca tipo &jolly"
@@ -144,7 +141,7 @@ msgid ""
 "Unable to load '%s' skin.\n"
 "Default skin has been loaded"
 msgstr ""
-"Non posso caricare il tema \"%s\".\n"
+"Non posso caricare il tema '%s'.\n"
 "È stato caricato il tema predefinito"
 
 #, c-format
@@ -152,7 +149,7 @@ msgid ""
 "Unable to parse '%s' skin.\n"
 "Default skin has been loaded"
 msgstr ""
-"Non posso analizzare il tema \"%s\".\n"
+"Non posso analizzare il tema '%s'.\n"
 "È stato caricato il tema predefinito"
 
 #, c-format
@@ -161,7 +158,7 @@ msgid ""
 "%s\n"
 "Default skin has been loaded"
 msgstr ""
-"Non posso usare il tema \"%s\" con supporto true color:\n"
+"Non posso usare il tema '%s' con supporto true color:\n"
 "%s\n"
 "È stato caricato il tema predefinito"
 
@@ -171,6 +168,9 @@ msgid ""
 "%s\n"
 "Default skin has been loaded"
 msgstr ""
+"Impossibile usare il tema '%s' con supporto a 256 colori:\n"
+"%s\n"
+"È stato caricato il tema predefinito"
 
 msgid ""
 "\n"
@@ -179,12 +179,20 @@ msgid ""
 "a *-256color or *-direct256 variant. Use the 'toe -a'\n"
 "command to list all available variants on your system.\n"
 msgstr ""
+"\n"
+"Se il terminale supporta 256 colori, è necessario impostare la \n"
+"variabile d'ambiente TERM in modo che corrisponda al terminale,\n"
+"ad esempio usando una variante *-256color o *-direct256. Usare \n"
+"il comando 'toe -a' per elencare le varianti disponibili sul sistema.\n"
 
 msgid ""
 "For true color support, you need version 6.1 or later of the ncurses\n"
 "library with wide character and ABI 6 or higher support.\n"
 "Please upgrade your system.\n"
 msgstr ""
+"Per il supporto true color è necessaria la versione 6.1 o successiva\n"
+"della libreria ncurses con supporto ai caratteri wide e ABI 6 o \n"
+"superiore. Aggiornare il sistema.\n"
 
 msgid ""
 "\n"
@@ -192,6 +200,10 @@ msgid ""
 "environment variable to a *-direct256, *-direct16, or *-direct variant.\n"
 "Use the 'toe -a' command to list all available variants on your system.\n"
 msgstr ""
+"\n"
+"Se il terminale supporta i colori true color, è necessario impostare la\n"
+"variabile d'ambiente TERM su *-direct256, *-direct16 o *-direct. Usare\n"
+"il comando 'toe -a' per elencare tutte le varianti disponibili sul sistema.\n"
 
 msgid "True color not supported in this slang version."
 msgstr "True color non supportato in questa versione di slang."
@@ -203,75 +215,80 @@ msgid ""
 "Use the 'toe -a' command to list all available variants on your system.\n"
 "Alternatively, you can set COLORTERM=truecolor.\n"
 msgstr ""
+"\n"
+"Se il terminale supporta i colori true color, è necessario impostare la\n"
+"variabile d'ambiente TERM su *-direct256, *-direct16 o *-direct. Usare\n"
+"il comando 'toe -a' per elencare tutte le varianti disponibili sul sistema.\n"
+"In alternativa, è possibile impostare COLORTERM=truecolor.\n"
 
 msgid "Escape"
-msgstr "Escape "
+msgstr "Escape"
 
 msgid "Function key 1"
-msgstr "Tasto funz.e  1"
+msgstr "Tasto funz.  1"
 
 msgid "Function key 2"
-msgstr "Tasto funz.e  2"
+msgstr "Tasto funz.  2"
 
 msgid "Function key 3"
-msgstr "Tasto funz.e  3"
+msgstr "Tasto funz.  3"
 
 msgid "Function key 4"
-msgstr "Tasto funz.e  4"
+msgstr "Tasto funz.  4"
 
 msgid "Function key 5"
-msgstr "Tasto funz.e  5"
+msgstr "Tasto funz.  5"
 
 msgid "Function key 6"
-msgstr "Tasto funz.e  6"
+msgstr "Tasto funz.  6"
 
 msgid "Function key 7"
-msgstr "Tasto funz.e  7"
+msgstr "Tasto funz.  7"
 
 msgid "Function key 8"
-msgstr "Tasto funz.e  8"
+msgstr "Tasto funz.  8"
 
 msgid "Function key 9"
-msgstr "Tasto funz.e  9"
+msgstr "Tasto funz.  9"
 
 msgid "Function key 10"
-msgstr "Tasto funz.e 10"
+msgstr "Tasto funz. 10"
 
 msgid "Function key 11"
-msgstr "Tasto funz.e 11"
+msgstr "Tasto funz. 11"
 
 msgid "Function key 12"
-msgstr "Tasto funz.e 12"
+msgstr "Tasto funz. 12"
 
 msgid "Function key 13"
-msgstr "Tasto funz.e 13"
+msgstr "Tasto funz. 13"
 
 msgid "Function key 14"
-msgstr "Tasto funz.e 14"
+msgstr "Tasto funz. 14"
 
 msgid "Function key 15"
-msgstr "Tasto funz.e 15"
+msgstr "Tasto funz. 15"
 
 msgid "Function key 16"
-msgstr "Tasto funz.e 16"
+msgstr "Tasto funz. 16"
 
 msgid "Function key 17"
-msgstr "Tasto funz.e 17"
+msgstr "Tasto funz. 17"
 
 msgid "Function key 18"
-msgstr "Tasto funz.e 18"
+msgstr "Tasto funz. 18"
 
 msgid "Function key 19"
-msgstr "Tasto funz.e 19"
+msgstr "Tasto funz. 19"
 
 msgid "Function key 20"
-msgstr "Tasto funz.e 20"
+msgstr "Tasto funz. 20"
 
 msgid "Completion/M-tab"
 msgstr "Completam./M-Tab"
 
 msgid "BackTab/S-tab"
-msgstr "Tab indi.o/S-tab"
+msgstr "Tab indiet./S-tab"
 
 msgid "Backspace"
 msgstr "Backspace"
@@ -433,7 +450,7 @@ msgid "Underline"
 msgstr "Sottolineato"
 
 msgid "Understrike"
-msgstr "Sottolineato"
+msgstr "Trattino basso"
 
 msgid "Pipe"
 msgstr "Barra verticale"
@@ -469,10 +486,10 @@ msgid "Slash key"
 msgstr "Fratto"
 
 msgid "Backslash key"
-msgstr "Canc. a sinista"
+msgstr "Barra rovesciata"
 
 msgid "Number sign #"
-msgstr "Cancelletto"
+msgstr "Cancelletto #"
 
 #. TRANSLATORS: Please translate as in "at sign" (@).
 msgid "At sign"
@@ -587,13 +604,15 @@ msgid "Starting linear transfer..."
 msgstr "Inizio trasferimento lineare..."
 
 msgid "Getting file"
-msgstr "Ottenuto file "
+msgstr "Scaricamento file"
 
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "Changes to file lost:\n"
 "%s"
-msgstr "Cambiamenti al file persi"
+msgstr ""
+"Modifiche al file perse:\n"
+"%s"
 
 msgid "Changes to file lost"
 msgstr "Cambiamenti al file persi"
@@ -603,7 +622,7 @@ msgid ""
 "Cannot create temporary directory %s: %s.\n"
 "Temporary files will not be created\n"
 msgstr ""
-"Non posso creare la cartella temporanea %s: %s.\n"
+"Non posso creare la directory temporanea %s: %s.\n"
 "I file temporanei non verranno creati\n"
 
 msgid "Press any key to continue..."
@@ -616,13 +635,13 @@ msgid "More parsing errors will be ignored."
 msgstr "Più errori di analisi saranno ignorati."
 
 msgid "Internal error:"
-msgstr " Errore interno:"
+msgstr "Errore interno:"
 
 msgid "Password:"
 msgstr "Password:"
 
 msgid "Screens"
-msgstr "Schemi"
+msgstr "Schermate"
 
 msgid "History"
 msgstr "Cronologia"
@@ -635,7 +654,7 @@ msgid "Do you want clean this history?"
 msgstr "Cancellare questa cronologia?"
 
 msgid "&Yes"
-msgstr " &Si"
+msgstr "&Si"
 
 msgid "&No"
 msgstr "&No"
@@ -657,7 +676,7 @@ msgid "%s (%d)"
 msgstr "%s (%d)"
 
 msgid "&Abort"
-msgstr "&Annulla"
+msgstr "&Interrompi"
 
 msgid "Displays the current version"
 msgstr "Visualizza la versione corrente"
@@ -754,11 +773,11 @@ msgid ""
 "as tickets at %s\n"
 msgstr ""
 "\n"
-"Spedire i rapporti bug (inclusivi del risultato di '%s -V')\n"
+"Inviare i rapporti sui bug (incluso output di '%s -V')\n"
 "come ticket a %s\n"
 
 msgid "Main options"
-msgstr "Molte opzioni"
+msgstr "Opzioni principali"
 
 msgid "Terminal options"
 msgstr "Opzioni terminale"
@@ -773,13 +792,13 @@ msgid "MC is built without builtin editor."
 msgstr "MC è stato compilato senza editor integrato."
 
 msgid "No arguments given to the viewer."
-msgstr "Nessun argomento fornito al visualizzatore"
+msgstr "Nessun argomento fornito al visualizzatore."
 
 msgid "Two files are required to invoke the diffviewer."
 msgstr "Sono necessari due file per eseguire diffviewer."
 
 msgid "Background protocol error"
-msgstr "Errore del protocollo in background "
+msgstr "Errore del protocollo in background"
 
 msgid "Reading failed"
 msgstr "Lettura fallita"
@@ -788,7 +807,7 @@ msgid "Background process error"
 msgstr "Errore del processo in background"
 
 msgid "Unknown error in child"
-msgstr "Errore sconosciuto nel processo figlio "
+msgstr "Errore sconosciuto nel processo figlio"
 
 msgid "Child died unexpectedly"
 msgstr "Il processo figlio è uscito prematuramente"
@@ -807,7 +826,7 @@ msgid "Enter search string:"
 msgstr "Inserire la stringa di ricerca:"
 
 msgid "Cas&e sensitive"
-msgstr "Distingui le maiuscul&e"
+msgstr "Distingui le maiuscol&e"
 
 msgid "&Backwards"
 msgstr "&Indietro"
@@ -854,7 +873,7 @@ msgid "&Ignore case"
 msgstr "&Ignora maiuscole"
 
 msgid "Ignore tab &expansion"
-msgstr "Ignora l'&espanzione di tab"
+msgstr "Ignora l'&espansione di tab"
 
 msgid "Ignore &space change"
 msgstr "Ignora il cambiamento di &spazi"
@@ -899,7 +918,7 @@ msgid "ButtonBar|Search"
 msgstr "Cerca"
 
 msgid "ButtonBar|Options"
-msgstr "Opzioni"
+msgstr "Opz."
 
 msgid "ButtonBar|Quit"
 msgstr "Esci"
@@ -930,7 +949,7 @@ msgid ""
 "is a directory"
 msgstr ""
 "%s\n"
-"è una cartella"
+"è una directory"
 
 #, c-format
 msgid ""
@@ -974,7 +993,7 @@ msgid ""
 "is not a regular file"
 msgstr ""
 "%s\n"
-"non è un file semplice"
+"non è un file regolare"
 
 #, c-format
 msgid ""
@@ -1000,7 +1019,8 @@ msgstr ""
 "%s"
 
 msgid "File has hard-links. Detach before saving?"
-msgstr "Il file ha collegamenti (link) hard. Scollegarli prima di salvare?"
+msgstr ""
+"Il file ha collegamenti fisici (hard-link). Scollegarli prima di salvare?"
 
 msgid "The file has been modified in the meantime. Save anyway?"
 msgstr "Il file è stato modificato nel frattempo. Salvare comunque?"
@@ -1029,7 +1049,7 @@ msgid "&Do not change"
 msgstr "&Non cambiare"
 
 msgid "&Unix format (LF)"
-msgstr "Fromato &Unix (LF)"
+msgstr "Formato &Unix (LF)"
 
 msgid "&Windows/DOS format (CR LF)"
 msgstr "Formato DOS/&Windows (CR LF)"
@@ -1051,14 +1071,14 @@ msgid ""
 "Cannot create directory\n"
 "%s"
 msgstr ""
-"Impossibile creare cartella\n"
+"Impossibile creare la directory\n"
 "%s"
 
 msgid "&Quick save"
 msgstr "Salva &veloce"
 
 msgid "&Safe save"
-msgstr "&Salva sicuro"
+msgstr "&Salvataggio sicuro"
 
 msgid "&Do backups with following extension:"
 msgstr "Esegue i bac&kup con le seguenti estensioni:"
@@ -1077,7 +1097,7 @@ msgid ""
 msgstr ""
 "Impossibile salvare\n"
 "%s:\n"
-"non è un file semplice"
+"non è un file regolare"
 
 msgid "A file already exists with this name"
 msgstr "Un file con lo stesso nome esiste già"
@@ -1182,7 +1202,7 @@ msgid "Sort returned non-zero: %s"
 msgstr "Il comando sort è uscito con valore non-zero: %s"
 
 msgid "Paste output of external command"
-msgstr "Incolla l'uscita del comando esterno"
+msgstr "Incolla output del comando esterno"
 
 msgid "Enter shell command(s):"
 msgstr "Inserire comandi shell:"
@@ -1267,7 +1287,7 @@ msgid "&Insert file..."
 msgstr "&Inserisci file..."
 
 msgid "Cop&y to file..."
-msgstr "&Copia su file..."
+msgstr "Copia su &file..."
 
 msgid "&User menu..."
 msgstr "&Menu utente..."
@@ -1330,16 +1350,16 @@ msgid "Search &again"
 msgstr "Ripeti cerc&a"
 
 msgid "&Replace..."
-msgstr "&Rimpiazza..."
+msgstr "&Sostituisci..."
 
 msgid "&Toggle bookmark"
 msgstr "&Metti/togli segnalibro"
 
 msgid "&Next bookmark"
-msgstr "Segnalibro &successivo"
+msgstr "Segnalibro s&uccessivo"
 
 msgid "&Prev bookmark"
-msgstr "Segnalibro &precedente"
+msgstr "Segnalibro p&recedente"
 
 msgid "&Flush bookmarks"
 msgstr "Abband&ona segnalibri"
@@ -1354,10 +1374,10 @@ msgid "Go to matching &bracket"
 msgstr "Vai alla parentesi &relativa"
 
 msgid "Toggle s&yntax highlighting"
-msgstr "Commuta l'evidenziazione della sintassi"
+msgstr "Commuta l'evidenziazione della &sintassi"
 
 msgid "Togg&le right margin"
-msgstr "Commuta margine des&tro"
+msgstr "Commuta &margine destro"
 
 msgid "&Find declaration"
 msgstr "Trova la dichiara&zione"
@@ -1375,40 +1395,40 @@ msgid "&Refresh screen"
 msgstr "Aggiorna lo sc&hermo"
 
 msgid "&Start/Stop record macro"
-msgstr "Avvio/&stop registrazione macro"
+msgstr "Avvio/stop &registrazione macro"
 
 msgid "Delete macr&o..."
-msgstr "Elimina macr&o..."
+msgstr "Elimina ma&cro..."
 
 msgid "Record/Repeat &actions"
-msgstr "Registra/ripeti le &azioni"
+msgstr "Registra/ripeti le azio&ni"
 
 msgid "S&pell check"
 msgstr "Controllo &ortografico"
 
 msgid "C&heck word"
-msgstr "Con&trollo parola"
+msgstr "Controllo &parola"
 
 msgid "Change spelling &language..."
 msgstr "Cambia &lingua del controllo ortografico..."
 
 msgid "&Mail..."
-msgstr "&Posta..."
+msgstr "P&osta..."
 
 msgid "Insert &literal..."
-msgstr "Inserisci &letteralmente"
+msgstr "Ins. &carattere letterale..."
 
 msgid "Insert &date/time"
-msgstr "Inserisci &data/ora"
+msgstr "Inserisci data/or&a"
 
 msgid "&Format paragraph"
 msgstr "&Formatta paragrafo"
 
 msgid "&Sort..."
-msgstr "&Ordina..."
+msgstr "Ordi&na..."
 
 msgid "&Paste output of..."
-msgstr "&Incolla l'uscita di..."
+msgstr "Incolla &output di..."
 
 msgid "&External formatter"
 msgstr "Formattatore &esterno"
@@ -1432,7 +1452,7 @@ msgid "&List..."
 msgstr "E&lenco..."
 
 msgid "&General..."
-msgstr "&Generale...  "
+msgstr "&Generale..."
 
 msgid "Save &mode..."
 msgstr "&Modalità salvataggio..."
@@ -1480,7 +1500,7 @@ msgid "&Dynamic paragraphing"
 msgstr "Paragrafi &dinamici"
 
 msgid "Type &writer wrap"
-msgstr "A capo automatico"
+msgstr "A capo &automatico"
 
 msgid "Wrap mode"
 msgstr "Modalità a capo"
@@ -1498,7 +1518,7 @@ msgid "Fill tabs with &spaces"
 msgstr "&Riempie i tabulatori di spazi"
 
 msgid "Tab spacing:"
-msgstr "Spaziatura tab: "
+msgstr "Spaziatura tab:"
 
 msgid "Other options"
 msgstr "Altre opzioni"
@@ -1528,13 +1548,13 @@ msgid "Pers&istent selection"
 msgstr "Selezione pers&istente"
 
 msgid "Cursor be&yond end of line"
-msgstr "Cursore oltre la fine riga"
+msgstr "Cursore &oltre fine riga"
 
 msgid "&Group undo"
 msgstr "Annullamento di &gruppo"
 
 msgid "Word wrap line length:"
-msgstr "Auto a capo colonna: "
+msgstr "Auto a capo colonna:"
 
 msgid "Editor options"
 msgstr "Opzioni editor"
@@ -1563,7 +1583,7 @@ msgid "Replace with:"
 msgstr "Sostituisci con:"
 
 msgid "&Replace"
-msgstr "&Rimpiazza"
+msgstr "&Sostituisci"
 
 msgid "A&ll"
 msgstr "&Tutti"
@@ -1590,16 +1610,16 @@ msgid "About"
 msgstr "Informazioni"
 
 msgid "Open files"
-msgstr "Apri i file..."
+msgstr "Apri i file"
 
 msgid "Edit: "
-msgstr "Modifica:"
+msgstr "Modifica: "
 
 msgid "ButtonBar|Mark"
 msgstr "Marca"
 
 msgid "ButtonBar|Replac"
-msgstr "Rimpz"
+msgstr "Sostit"
 
 msgid "ButtonBar|Copy"
 msgstr "Copia"
@@ -1757,7 +1777,7 @@ msgid "Type 'exit' to return to the %s"
 msgstr "Battere 'exit' per tornare al %s"
 
 msgid "Set &all"
-msgstr "Im. &tut."
+msgstr "&Tutti"
 
 msgid "S&kip"
 msgstr "&Salta"
@@ -1823,18 +1843,18 @@ msgid "Skins"
 msgstr "Temi"
 
 msgid "Running"
-msgstr "Attivo "
+msgstr "Attivo"
 
 msgid "Stopped"
-msgstr "Sospeso "
+msgstr "Sospeso"
 
 #, c-format
 msgid "Detected display codepage: %s"
-msgstr ""
+msgstr "Codepage dello schermo rilevata: %s"
 
 #, c-format
 msgid "Selected source (file I/O) codepage: %s"
-msgstr ""
+msgstr "Codepage sorgente (I/O file) selezionata: %s"
 
 msgid "Classic terminal file manager inspired by Norton Commander."
 msgstr "Classico gestore di file da terminale ispirato al Norton Commander."
@@ -1843,7 +1863,7 @@ msgid "&Never"
 msgstr "Mai (&J)"
 
 msgid "On dum&b terminals"
-msgstr "Su terminali stupidi (&Q)"
+msgstr "Su terminali &di base"
 
 msgid "Alwa&ys"
 msgstr "Sempre (&W)"
@@ -1876,7 +1896,7 @@ msgid "Timeout:"
 msgstr "Timeout:"
 
 msgid "Pause after run"
-msgstr " Pausa dopo l'esecuzione"
+msgstr "Pausa dopo l'esecuzione"
 
 msgid "Use internal edi&t"
 msgstr "Usa &editor interno"
@@ -1885,16 +1905,16 @@ msgid "Use internal vie&w"
 msgstr "Usa &visualizzatore interno"
 
 msgid "A&sk new file name"
-msgstr "Domanda un nuovo nome file"
+msgstr "Inserisci un &nuovo nome file"
 
 msgid "Auto m&enus"
 msgstr "&Menu automatici"
 
 msgid "&Drop down menus"
-msgstr "&Rilascia menu a cascata"
+msgstr "Menu a &discesa"
 
 msgid "S&hell patterns"
-msgstr "Modelli della s&hell"
+msgstr "Modelli sintassi s&hell"
 
 msgid "Co&mplete: show all"
 msgstr "Completa: visuali&zza tutto"
@@ -1930,13 +1950,13 @@ msgid "Case &insensitive"
 msgstr "Non distinguere le ma&iuscole"
 
 msgid "Use panel sort mo&de"
-msgstr "Mo&dalità ordinamento pannelli "
+msgstr "Mo&dalità ordinamento pannelli"
 
 msgid "Show mi&ni-status"
 msgstr "Mostra mi&ni stato"
 
 msgid "Use SI si&ze units"
-msgstr "Usa le &unità SI"
+msgstr "Usa &unità di dimensione SI"
 
 msgid "Mi&x all files"
 msgstr "Mes&cola tutti i file"
@@ -1957,7 +1977,7 @@ msgid "Re&verse files only"
 msgstr "Solo file in&versi"
 
 msgid "Simple s&wap"
-msgstr "Semplica scambio"
+msgstr "Semplice &scambio"
 
 msgid "A&uto save panels setup"
 msgstr "Autosalva config. pannel&li"
@@ -2051,7 +2071,7 @@ msgid "Confirmation|E&xit"
 msgstr "E&sci"
 
 msgid "Confirmation|Di&rectory hotlist delete"
-msgstr "Confirmation|Elimina Di&r di uso frequente"
+msgstr "Elimina di&rectory di uso frequente"
 
 msgid "Confirmation|&History cleanup"
 msgstr "Cancellazione &cronologia"
@@ -2081,7 +2101,7 @@ msgid "Use &passive mode"
 msgstr "Usa modalità &passiva"
 
 msgid "Use passive mode over pro&xy"
-msgstr "Usa modalità passiva su pro&xy"
+msgstr "Usa modalità passiva con pro&xy"
 
 msgid "Virtual File System Setting"
 msgstr "Impostazioni File System Virtuale"
@@ -2090,16 +2110,16 @@ msgid "cd"
 msgstr "cd"
 
 msgid "Quick cd"
-msgstr "Cambia dir rapido "
+msgstr "Cambia dir rapido"
 
 msgid "Existing filename (filename symlink will point to):"
 msgstr "Nome file esistente (sul quale punta il coll. simbolico):"
 
 msgid "Symbolic link filename:"
-msgstr "Nome del collegamento simbolico:"
+msgstr "Nome del link simbolico:"
 
 msgid "Symbolic link"
-msgstr "Collegamento simbolico"
+msgstr "Link simbolico"
 
 msgid "&Stop"
 msgstr "&Pausa"
@@ -2118,7 +2138,7 @@ msgid ""
 "Cannot change directory to\n"
 "%s"
 msgstr ""
-"Non posso cambiare cartella a\n"
+"Non posso spostarmi nella directory \n"
 "%s"
 
 msgid "Secure deletion"
@@ -2176,7 +2196,7 @@ msgid "Inode uses extents"
 msgstr "Inode usa gli extents"
 
 msgid "Huge file"
-msgstr ""
+msgstr "File enorme"
 
 msgid "No COW"
 msgstr "No COW"
@@ -2197,7 +2217,7 @@ msgid "Verity protected inode"
 msgstr "Inode protetto verity"
 
 msgid "&Marked all"
-msgstr "M&od. tut."
+msgstr "&Selez. tutti"
 
 msgid "S&et marked"
 msgstr "&Imp. marc."
@@ -2245,28 +2265,28 @@ msgid "&read by owner"
 msgstr "lettu&ra propriet."
 
 msgid "&write by owner"
-msgstr "scrittura propriet."
+msgstr "&scrittura propriet."
 
 msgid "e&xecute/search by owner"
-msgstr "esecuz./ricerca propriet."
+msgstr "&esecuz./ricerca propriet."
 
 msgid "rea&d by group"
-msgstr "lettura gruppo"
+msgstr "&lettura gruppo"
 
 msgid "write by grou&p"
 msgstr "scrittura grup&po"
 
 msgid "execu&te/search by group"
-msgstr "esecuz./ricerca gruppo"
+msgstr "esecu&z./ricerca gruppo"
 
 msgid "read &by others"
-msgstr "lettura altri"
+msgstr "lettura &altri"
 
 msgid "wr&ite by others"
 msgstr "scr&ittura altri"
 
 msgid "execute/searc&h by others"
-msgstr "esecuz./ricerca altri"
+msgstr "esecuz./ricerca altr&i"
 
 msgid "Name:"
 msgstr "Nome:"
@@ -2323,21 +2343,21 @@ msgid "Enter machine name (F1 for details):"
 msgstr "Inserire il nome macchina (F1 per i dettagli):"
 
 msgid "Files tagged, want to cd?"
-msgstr " File selezionati, cambio directory?"
+msgstr "File selezionati, cambio directory?"
 
 #, c-format
 msgid "Link %s to:"
 msgstr "Collega %s a:"
 
 msgid "Link"
-msgstr "Collegamento"
+msgstr "Link"
 
 #, c-format
 msgid ""
 "Cannot create link\n"
 "%s"
 msgstr ""
-"Imposs. creare collegamento\n"
+"Imposs. creare il link\n"
 "%s"
 
 #, c-format
@@ -2345,7 +2365,7 @@ msgid ""
 "Cannot create symbolic link\n"
 "%s"
 msgstr ""
-"Imposs. creare collegamento simbolico\n"
+"Imposs. creare link simbolico\n"
 "%s"
 
 msgid "View file"
@@ -2408,11 +2428,11 @@ msgstr ""
 
 #, c-format
 msgid "'%s' is not a symbolic link"
-msgstr "\"%s\" non è un coll. simbolico"
+msgstr "'%s' non è un link simbolico"
 
 #, c-format
 msgid "Symlink '%s' points to:"
-msgstr "Il coll. simb. \"%s\" punta a:"
+msgstr "Il coll. simb. '%s' punta a:"
 
 msgid "Edit symlink"
 msgstr "Modifica coll. simb."
@@ -2490,7 +2510,7 @@ msgstr ""
 "%s%s\n"
 "è cambiato dalla versione 4.0.\n"
 "L'installazione sembra fallita.\n"
-"Recuperare una copia aggiornata del paccchetto %s."
+"Recuperare una copia aggiornata del pacchetto %s."
 
 #, c-format
 msgid ""
@@ -2548,7 +2568,7 @@ msgstr "file/directory"
 
 #. TRANSLATORS: keep leading space here to split words in Copy/Move dialog
 msgid " with source mask:"
-msgstr " con maschera sorgente:"
+msgstr " con filtro sorgente:"
 
 #, c-format
 msgid ""
@@ -2563,7 +2583,7 @@ msgid ""
 "Cannot create target hardlink\n"
 "%s"
 msgstr ""
-"Imposs. creare coll. fisico di dest.ne\n"
+"Impossibile creare il link fisico (hard-link) di destinazione\n"
 "%s"
 
 #, c-format
@@ -2631,7 +2651,7 @@ msgid ""
 "is not empty.\n"
 "Delete it recursively?"
 msgstr ""
-"La cartella\n"
+"La directory\n"
 "%s\n"
 "non è vuota.\n"
 "Eliminarla ricorsivamente?"
@@ -2645,7 +2665,7 @@ msgid ""
 "Delete it recursively?"
 msgstr ""
 "Processo in background:\n"
-"la cartella\n"
+"la directory\n"
 "%s\n"
 "non è vuota. \n"
 "Eliminarla ricorsivamente?"
@@ -2671,7 +2691,7 @@ msgstr ""
 
 #, c-format
 msgid "Cannot overwrite directory \"%s\""
-msgstr "Non posso sovrascrivere la cartella \"%s\""
+msgstr "Non posso sovrascrivere la directory \"%s\""
 
 #, c-format
 msgid ""
@@ -2690,7 +2710,7 @@ msgid ""
 "Cannot remove directory\n"
 "%s"
 msgstr ""
-"Impossibile eliminare cartella\n"
+"Impossibile eliminare la directory\n"
 "%s"
 
 #, c-format
@@ -2698,7 +2718,7 @@ msgid ""
 "Cannot enter into directory\n"
 "%s"
 msgstr ""
-"Impossibile entrare nella cartella\n"
+"Impossibile accedere alla directory\n"
 "%s"
 
 #, c-format
@@ -2706,7 +2726,7 @@ msgid ""
 "Cannot overwrite directory\n"
 "%s"
 msgstr ""
-"Impossibile sovrascrivere cartella\n"
+"Impossibile sovrascrivere la directory\n"
 "%s"
 
 #, c-format
@@ -2724,7 +2744,7 @@ msgid ""
 "to\n"
 "%s"
 msgstr ""
-"Impossibile spostare cartella\n"
+"Impossibile spostare la directory\n"
 "%s\n"
 "a\n"
 "%s"
@@ -2753,7 +2773,7 @@ msgid ""
 "Cannot set ext2 attributes of target file\n"
 "%s"
 msgstr ""
-"Impossibile impostare attributi ext2 file obiettivo\n"
+"Impossibile impostare attributi ext2 file destinazione\n"
 "%s"
 
 #, c-format
@@ -2769,7 +2789,7 @@ msgid ""
 "Cannot chown target file\n"
 "%s"
 msgstr ""
-"Impossibile chown file obiettivo\n"
+"Impossibile chown file destinazione\n"
 "%s"
 
 #, c-format
@@ -2777,7 +2797,7 @@ msgid ""
 "Cannot chmod target file\n"
 "%s"
 msgstr ""
-"Impossibile chmod file obiettivo\n"
+"Impossibile chmod file destinazione\n"
 "%s"
 
 #, c-format
@@ -2804,7 +2824,7 @@ msgid ""
 "Cannot create target file\n"
 "%s"
 msgstr ""
-"Impossibile creare file obiettivo\n"
+"Impossibile creare file destinazione\n"
 "%s"
 
 #, c-format
@@ -2812,7 +2832,7 @@ msgid ""
 "Cannot fstat target file\n"
 "%s"
 msgstr ""
-"Impossibile fstat file obiettivo\n"
+"Impossibile fstat file destinazione\n"
 "%s"
 
 #, c-format
@@ -2820,7 +2840,7 @@ msgid ""
 "Cannot preallocate space for target file\n"
 "%s"
 msgstr ""
-"Impossibile preallocare spazio file obiettivo\n"
+"Impossibile preallocare spazio file destinazione\n"
 "%s"
 
 #, c-format
@@ -2836,7 +2856,7 @@ msgid ""
 "Cannot write target file\n"
 "%s"
 msgstr ""
-"Impossibile scrivere file obiettivo\n"
+"Impossibile scrivere file destinazione\n"
 "%s"
 
 msgid "(stalled)"
@@ -2864,7 +2884,7 @@ msgid ""
 "Cannot close target file\n"
 "%s"
 msgstr ""
-"Impossibile chiudere file obiettivo\n"
+"Impossibile chiudere file destinazione\n"
 "%s"
 
 #, c-format
@@ -2872,7 +2892,7 @@ msgid ""
 "Cannot set ext2 attributes for target file\n"
 "%s"
 msgstr ""
-"Impossibile impostare attributi ext2 file obiettivo\n"
+"Impossibile impostare attributi ext2 file destinazione\n"
 "%s"
 
 #, c-format
@@ -2880,7 +2900,7 @@ msgid ""
 "Cannot stat source directory\n"
 "%s"
 msgstr ""
-"Impossibile stat cartella sorgente\n"
+"Nessuna informazione sulla directory sorgente\n"
 "%s"
 
 #, c-format
@@ -2888,7 +2908,7 @@ msgid ""
 "Cannot get ext2 attributes of source directory\n"
 "%s"
 msgstr ""
-"Impossibile ottenere attributi ext2 cartella sorgente\n"
+"Impossibile ottenere attributi ext2 della directory sorgente\n"
 "%s"
 
 #, c-format
@@ -2904,7 +2924,7 @@ msgid ""
 "Cannot copy cyclic symbolic link\n"
 "\"%s\""
 msgstr ""
-"Non posso copiare un collegamento simbolico ciclico\n"
+"Non posso copiare un link simbolico ciclico\n"
 "\"%s\""
 
 #, c-format
@@ -2916,7 +2936,7 @@ msgid ""
 msgstr ""
 "La destinazione\n"
 "%s\n"
-"deve essere una cartella\n"
+"deve essere una directory\n"
 "%s"
 
 #, c-format
@@ -2924,7 +2944,7 @@ msgid ""
 "Cannot create target directory\n"
 "%s"
 msgstr ""
-"Impossibile creare cartella obiettivo\n"
+"Impossibile creare la directory\n"
 "%s"
 
 #, c-format
@@ -2932,7 +2952,7 @@ msgid ""
 "Cannot chown target directory\n"
 "%s"
 msgstr ""
-"Impossibile chown cartella obiettivo\n"
+"Impossibile chown della directory\n"
 "%s"
 
 #, c-format
@@ -3046,7 +3066,7 @@ msgid "Deleting"
 msgstr "Sto eliminando"
 
 msgid "&Using shell patterns"
-msgstr "&Usa i modelli della shell"
+msgstr "&Usa sintassi shell"
 
 msgid "to:"
 msgstr "a:"
@@ -3064,29 +3084,29 @@ msgid "Di&ve into subdir if exists"
 msgstr "Entra nella sub&dir se esiste"
 
 msgid "&Stable symlinks"
-msgstr "Coll. simb. &stabili"
+msgstr "Link simbolici &stabili"
 
 msgid "&Background"
-msgstr "&Background"
+msgstr "In &background"
 
 #, c-format
 msgid "Invalid source pattern '%s'"
-msgstr "Modello sorgente non valido \"%s\""
+msgstr "Modello sorgente non valido '%s'"
 
 msgid "File listin&g"
-msgstr "&Elenco file"
+msgstr "E&lenco file"
 
 msgid "&Quick view"
-msgstr "&Vista veloce"
+msgstr "&Anteprima file"
 
 msgid "&Info"
-msgstr "&Info"
+msgstr "&Info file/directory"
 
 msgid "&Tree"
-msgstr "A&lbero"
+msgstr "Al&bero"
 
 msgid "Paneli&ze"
-msgstr "Pannelli&zza"
+msgstr "Invia a &pannello"
 
 msgid "&Listing format..."
 msgstr "Formato &lista..."
@@ -3095,19 +3115,19 @@ msgid "&Sort order..."
 msgstr "&Ordinamento..."
 
 msgid "&Filter..."
-msgstr "&Filtro"
+msgstr "&Filtro..."
 
 msgid "&Encoding..."
 msgstr "&Codifica..."
 
 msgid "FT&P link..."
-msgstr "Connessione FT&P..."
+msgstr "Connessione F&TP..."
 
 msgid "S&hell link..."
 msgstr "Connessione S&hell..."
 
 msgid "SFTP li&nk..."
-msgstr "Co&ll. SFTP..."
+msgstr "Connessione SFTP..."
 
 msgid "&Rescan"
 msgstr "&Ricarica"
@@ -3134,7 +3154,7 @@ msgid "&Symlink"
 msgstr "Coll. &simb."
 
 msgid "Relative symlin&k"
-msgstr "Colleg. simb. &relativo"
+msgstr "Coll. simb. &relativo"
 
 msgid "Edit s&ymlink"
 msgstr "Mo&difica coll. simb."
@@ -3143,13 +3163,13 @@ msgid "Ch&own"
 msgstr "Pr&oprietario"
 
 msgid "&Advanced chown"
-msgstr "Proprietario &avanzato"
+msgstr "Proprietario &avanzate"
 
 msgid "Cha&ttr"
 msgstr "Cha&ttr"
 
 msgid "&Rename/Move"
-msgstr "Rinomina&/Sposta"
+msgstr "&Rinomina/Sposta"
 
 msgid "&Mkdir"
 msgstr "Crea director&y"
@@ -3182,7 +3202,7 @@ msgid "S&wap panels"
 msgstr "&Scambia pannelli"
 
 msgid "Switch &panels on/off"
-msgstr "Commuta &pannelli"
+msgstr "Mostra/nascondi &pannelli"
 
 msgid "&Compare directories"
 msgstr "&Confronta directory"
@@ -3191,7 +3211,7 @@ msgid "C&ompare files"
 msgstr "C&onfronta file"
 
 msgid "E&xternal panelize"
-msgstr "Pannelliz&za esternamente"
+msgstr "Elenco da comando &esterno"
 
 msgid "Show directory s&izes"
 msgstr "Mostra dimensione d&irectory"
@@ -3200,7 +3220,7 @@ msgid "Command &history"
 msgstr "Cro&nologia comandi"
 
 msgid "Viewed/edited files hi&story"
-msgstr "Cronologia file vi&sualizzati/modificati "
+msgstr "Cronologia file vi&sualizzati/modificati"
 
 msgid "Di&rectory hotlist"
 msgstr "&Directory di uso frequente"
@@ -3212,13 +3232,13 @@ msgid "&Background jobs"
 msgstr "Processi in &background"
 
 msgid "Screen lis&t"
-msgstr "Elenco schermi"
+msgstr "Elenco sc&hermi"
 
 msgid "&Listing format edit"
 msgstr "Modifica formato &lista"
 
 msgid "Edit &extension file"
-msgstr "Modifica file &estensioni"
+msgstr "Modifica file es&tensioni"
 
 msgid "Edit &menu file"
 msgstr "Modifica file &menu"
@@ -3288,7 +3308,7 @@ msgid "&Again"
 msgstr "&Ripete"
 
 msgid "Pane&lize"
-msgstr "&Pannellizza"
+msgstr "&Invia a pannello"
 
 msgid "&View - F3"
 msgstr "&Visualizza - F3"
@@ -3322,16 +3342,16 @@ msgid "Sea&rch for content"
 msgstr "Rice&rca del contenuto"
 
 msgid "Case sens&itive"
-msgstr "Distingue le mai&uscole"
+msgstr "Distingue le ma&iuscole"
 
 msgid "A&ll charsets"
-msgstr "Tutti i caratteri"
+msgstr "Tutti i c&aratteri"
 
 msgid "Fir&st hit"
 msgstr "&Primo colpo"
 
 msgid "Find File"
-msgstr " Trova file "
+msgstr "Trova file"
 
 msgid "Start at:"
 msgstr "Inizia da:"
@@ -3349,9 +3369,9 @@ msgstr "Terminato"
 #, c-format
 msgid "Finished (ignored %zu directory)"
 msgid_plural "Finished (ignored %zu directories)"
-msgstr[0] "Finito (ignorata %zu cartella)"
-msgstr[1] "Finito (ignorate %zu cartelle)"
-msgstr[2] "Finito (ignorate %zu cartelle)"
+msgstr[0] "Finito (ignorata directory %zu)"
+msgstr[1] "Finito (ignorate directory %zu)"
+msgstr[2] "Finito (ignorate directory %zu)"
 
 #, c-format
 msgid "Find File: \"%s\". Content: \"%s\""
@@ -3365,7 +3385,7 @@ msgid "Searching"
 msgstr "Cercando"
 
 msgid "Change &to"
-msgstr "Cambia a"
+msgstr "Cam&bia a"
 
 msgid "&Free VFSs now"
 msgstr "Libera i V&FS"
@@ -3389,7 +3409,7 @@ msgid "&Insert"
 msgstr "&Inserisci"
 
 msgid "&Remove"
-msgstr "Elimina"
+msgstr "E&limina"
 
 msgid "Subgroup - press ENTER to see list"
 msgstr "Sottogruppo - premi INVIO per vedere la lista"
@@ -3417,7 +3437,7 @@ msgid "&Append"
 msgstr "&Appendi"
 
 msgid "New hotlist entry"
-msgstr "Nuova voce per le favorite"
+msgstr "Nuova voce per directory di uso frequente"
 
 msgid "Directory label:"
 msgstr "Etichetta directory:"
@@ -3426,7 +3446,7 @@ msgid "Directory path:"
 msgstr "Percorso directory:"
 
 msgid "New hotlist group"
-msgstr "Nuovo gruppo favorite"
+msgstr "Nuovo gruppo directory di uso frequente"
 
 msgid "Name of new group:"
 msgstr "Nome del nuovo gruppo:"
@@ -3444,7 +3464,7 @@ msgstr ""
 "Rimuoverlo comunque?"
 
 msgid "Hotlist Load"
-msgstr "Carica favorite"
+msgstr "Carica directory di uso frequente"
 
 #, c-format
 msgid ""
@@ -3452,14 +3472,14 @@ msgid ""
 "your old hotlist entries were not deleted"
 msgstr ""
 "MC non è stato in grado di scrivere sul file %s,\n"
-"il vecchio elenco di voci favorite non è stato eliminato"
+"il vecchio elenco delle voci di uso frequente non è stato eliminato"
 
 #, c-format
 msgid "Label for \"%s\":"
-msgstr "Etichetta per `%s':"
+msgstr "Etichetta per \"%s\":"
 
 msgid "Add to hotlist"
-msgstr "Aggiungi alle favorite"
+msgstr "Aggiungi alle directory di uso frequente"
 
 #, c-format
 msgid "File: %s"
@@ -3469,7 +3489,7 @@ msgid "No node information"
 msgstr "Nessuna info sui nodi"
 
 msgid "Free nodes:"
-msgstr "Nodi liberi:  "
+msgstr "Nodi liberi:"
 
 msgid "No space information"
 msgstr "Nessuna info sullo spazio"
@@ -3517,9 +3537,9 @@ msgstr "Dimensione:    %s"
 #, c-format
 msgid " (%lu block)"
 msgid_plural " (%lu blocks)"
-msgstr[0] "(%lu blocco)"
-msgstr[1] "(%lu blocchi)"
-msgstr[2] "(%lu blocchi)"
+msgstr[0] " (%lu blocco)"
+msgstr[1] " (%lu blocchi)"
+msgstr[2] " (%lu blocchi)"
 
 #, c-format
 msgid "Owner:      %s/%s"
@@ -3560,7 +3580,7 @@ msgid "H&intbar visible"
 msgstr "Mostra s&uggerimenti"
 
 msgid "&XTerm window title"
-msgstr "Titolo finestra &xterm"
+msgstr "Titolo finestra &XTerm"
 
 msgid "&Show free space"
 msgstr "Mostra &spazio libero"
@@ -3578,7 +3598,7 @@ msgid "&Horizontal"
 msgstr "Orizzontal&e"
 
 msgid "Output lines:"
-msgstr "Righe d'uscita:"
+msgstr "Righe di output:"
 
 msgid "Layout"
 msgstr "Disposizione"
@@ -3616,7 +3636,7 @@ msgid "sort|e"
 msgstr "e"
 
 msgid "E&xtension"
-msgstr "Estensione"
+msgstr "&Estensione"
 
 #. TRANSLATORS: one single character to represent 'size' sort mode
 #. TRANSLATORS: no need to translate 'sort', it's just a context prefix
@@ -3697,12 +3717,12 @@ msgstr "<readlink fallito>"
 #, c-format
 msgid "%s in %d file"
 msgid_plural "%s in %d files"
-msgstr[0] " %s byte in %d file"
-msgstr[1] " %s byte in %d file"
-msgstr[2] " %s byte in %d file"
+msgstr[0] "%s in %d file"
+msgstr[1] "%s in %d file"
+msgstr[2] "%s in %d file"
 
 msgid "Panelize"
-msgstr "Pannellizza"
+msgstr "Invia a pannello"
 
 msgid "Unknown tag on display format:"
 msgstr "Codice sconosciuto per tale formato:"
@@ -3726,7 +3746,7 @@ msgid "Do you really want to execute?"
 msgstr "Vuoi veramente eseguirlo?"
 
 msgid "Cannot read directory contents"
-msgstr "Non posso leggere il contenuto della cartella"
+msgstr "Non posso leggere il contenuto della directory"
 
 msgid "User supplied format looks invalid, reverting to default."
 msgstr "Il formato utente fornito è errato, uso il default."
@@ -3735,7 +3755,7 @@ msgid "&Add new"
 msgstr "Aggiungi &nuovo"
 
 msgid "External panelize"
-msgstr "Pannello esterno"
+msgstr "Elenco da comando esterno"
 
 msgid "Other command"
 msgstr "Altro comando"
@@ -3744,7 +3764,7 @@ msgid "Command"
 msgstr "Comando"
 
 msgid "Add to external panelize"
-msgstr "Aggiungi al pannello esterno"
+msgstr "Aggiungi a elenco da comando esterno"
 
 msgid "Enter command label:"
 msgstr "Etichetta per il comando:"
@@ -3754,18 +3774,18 @@ msgid ""
 "External panelize:\n"
 "%s"
 msgstr ""
-"Pannellizza esternamente:\n"
+"Elenco da comando esterno:\n"
 "%s"
 
 msgid ""
 "External panelize:\n"
 "failed to read data from child stdout:"
 msgstr ""
-"Pannellizza esternamente:\n"
+"Elenco da comando esterno:\n"
 "fallita lettura da stdout processo figlio:"
 
 msgid "Cannot run external panelize in a non-local directory"
-msgstr "Non posso eseguire il pannello esterno su cartelle non-locali"
+msgstr "Impossibile eseguire comando esterno su directory non locali"
 
 msgid "Modified git files"
 msgstr "File git modificati"
@@ -3784,16 +3804,16 @@ msgid ""
 "Cannot open the %s file for writing:\n"
 "%s\n"
 msgstr ""
-"Non posso aprire il file `%s' in scrittura:\n"
+"Non posso aprire il file %s in scrittura:\n"
 "%s\n"
 
 #, c-format
 msgid "Copy \"%s\" directory to:"
-msgstr "Copia la directory `%s' su:"
+msgstr "Copia la directory \"%s\" su:"
 
 #, c-format
 msgid "Move \"%s\" directory to:"
-msgstr "Muovi la directory `%s' su:"
+msgstr "Sposta la directory \"%s\" su:"
 
 #, c-format
 msgid ""
@@ -3811,7 +3831,7 @@ msgid ""
 msgstr ""
 "La destinazione\n"
 "%s\n"
-"deve essere una cartella"
+"deve essere una directory"
 
 #, c-format
 msgid "Delete %s?"
@@ -3824,10 +3844,10 @@ msgid "ButtonBar|Dynamc"
 msgstr "Dinamica"
 
 msgid "ButtonBar|Rescan"
-msgstr "Riscansiona"
+msgstr "Aggior"
 
 msgid "ButtonBar|Forget"
-msgstr "Dimentica"
+msgstr "Diment"
 
 msgid "ButtonBar|Rmdir"
 msgstr "Rmdir"
@@ -3837,7 +3857,7 @@ msgid ""
 "Cannot write to the %s file:\n"
 "%s\n"
 msgstr ""
-"Non posso scrivere sul file `%s':\n"
+"Non posso scrivere sul file %s:\n"
 "%s\n"
 
 msgid "Help file format error\n"
@@ -3877,7 +3897,7 @@ msgid ""
 "and wait as well."
 msgstr ""
 "Premi il tasto %s\n"
-"e attendi finchè questo messaggio sparisce.\n"
+"e attendi che questo messaggio sparisca.\n"
 "\n"
 "Poi, premi nuovamente il tasto e controlla se la scritta \"OK\" appare\n"
 "dopo il testo riguardante il tasto stesso \n"
@@ -3890,7 +3910,7 @@ msgid ""
 "Cannot accept this key.\n"
 "You have entered \"%s\""
 msgstr ""
-"Impossibile accettare questa chiave.\n"
+"Impossibile accettare questo tasto.\n"
 "Hai inserito \"%s\""
 
 #. TRANSLATORS: This label appears near learned keys.  Keep it short.
@@ -3902,7 +3922,7 @@ msgid ""
 "work fine. That's great."
 msgstr ""
 "Pare che tutti i tasti siano già \n"
-"configurati correttamente. Ottimo!"
+"configurati correttamente. Ottimo."
 
 msgid "&Discard"
 msgstr "Abban&dona"
@@ -3955,7 +3975,7 @@ msgstr ""
 "%s\n"
 
 msgid "Choose codepage"
-msgstr "Scegli la codepage"
+msgstr "Scegli codepage"
 
 msgid "-  < No translation >"
 msgstr "-  < Non tradotto >"
@@ -3971,7 +3991,7 @@ msgid ""
 "Cannot save file %s:\n"
 "%s"
 msgstr ""
-" Non posso salvare il file %s:\n"
+"Non posso salvare il file %s:\n"
 "%s"
 
 #, c-format
@@ -4025,7 +4045,7 @@ msgstr "Creato con S-Lang"
 
 #, c-format
 msgid " and terminfo database (using S-Lang %s)\n"
-msgstr "e database terminfo (usando S-Lang %s)\n"
+msgstr " e database terminfo (usando S-Lang %s)\n"
 
 #, c-format
 msgid "Built with %s"
@@ -4085,7 +4105,7 @@ msgid "False:"
 msgstr "Falso:"
 
 msgid "Error calling program"
-msgstr "Errore durante la chiamata del programma:"
+msgstr "Errore durante la chiamata del programma"
 
 msgid "Warning -- ignoring file"
 msgstr "Attenzione -- file ignorato"
@@ -4095,8 +4115,9 @@ msgid ""
 "File %s is not owned by root or you or is world writable.\n"
 "Using it may compromise your security"
 msgstr ""
-" Il file `%s' non appartiene a root o a Voi o è scrivibile da tutti\n"
-" Il suo uso potrebbe compromettere la Vostra sicurezza."
+"Il file %s non appartiene a root né all'utente corrente, oppure è scrivibile "
+"da tutti\n"
+"Il suo utilizzo potrebbe compromettere la sicurezza del sistema."
 
 msgid "Format error on file Extensions File"
 msgstr "Errore formato nel file estensioni"
@@ -4107,7 +4128,7 @@ msgstr "La macro %%var non ha valore predefinito"
 
 #, c-format
 msgid "The %%var macro has no variable"
-msgstr "Le macro %%var non ha variabile"
+msgstr "La macro %%var non ha variabile"
 
 #, c-format
 msgid "No suitable entries found in %s"
@@ -4217,7 +4238,7 @@ msgstr "ftpfs: disconnessione da %s"
 
 #, c-format
 msgid "FTP: Password required for %s"
-msgstr " FTP: password richiesta per %s"
+msgstr "FTP: password richiesta per %s"
 
 msgid "ftpfs: sending login name"
 msgstr "ftpfs: spedizione nome utente"
@@ -4274,7 +4295,7 @@ msgstr "ftpfs: riconnessione al server, tentativo %u"
 
 #, c-format
 msgid "ftpfs: could not get socket name: %s"
-msgstr "ftpfs: impossibile ottenere in nome socket: %s"
+msgstr "ftpfs: impossibile ottenere il nome del socket: %s"
 
 msgid "ftpfs: could not reconnect to server"
 msgstr "ftpfs: impossibile riconnettersi al server"
@@ -4306,7 +4327,7 @@ msgid "ftpfs: couldn't resolve symlink"
 msgstr "ftpfs: non posso risolvere i collegamenti simbolici"
 
 msgid "Resolving symlink..."
-msgstr "Sto risolvendo il collegamenti simbolici..."
+msgstr "Risoluzione link simbolico..."
 
 #, c-format
 msgid "ftpfs: Reading FTP directory %s... %s%s"
@@ -4337,7 +4358,7 @@ msgid ""
 "Remove password or correct mode"
 msgstr ""
 "il file ~/.netrc è impostato male.\n"
-"Rimuovere la password o correggere i permessi."
+"Rimuovere la password o correggere i permessi"
 
 #, c-format
 msgid ""
@@ -4504,27 +4525,27 @@ msgstr "Spiacente, non posso fare connessioni autenticate per adesso."
 
 #, c-format
 msgid "shell: Password is required for %s"
-msgstr "shell: Password richiesta per %s"
+msgstr "shell: password richiesta per %s"
 
 msgid "shell: Sending password..."
-msgstr "shell: Invio password..."
+msgstr "shell: invio password..."
 
 msgid "shell: Sending initial line..."
-msgstr "shell: Invio riga iniziale..."
+msgstr "shell: invio riga iniziale..."
 
 msgid "shell: Getting host info..."
-msgstr "shell: Ottenimento info host..."
+msgstr "shell: ricezione info host..."
 
 #, c-format
 msgid "shell: Reading directory %s..."
-msgstr "shell: Lettura cartella %s..."
+msgstr "shell: lettura directory %s..."
 
 #, c-format
 msgid "shell: store %s: sending command..."
 msgstr "shell: memorizzazione %s: invio comando..."
 
 msgid "shell: Local read failed, sending zeros"
-msgstr "shell: Lettura locale fallita, invio di zero"
+msgstr "shell: lettura locale fallita, invio di zero"
 
 msgid "shell: storing file"
 msgstr "shell: memorizzazione file"
@@ -4575,13 +4596,13 @@ msgid ""
 "Save modified file?"
 msgstr ""
 "%s sta per essere chiuso.\n"
-"Salvare il file modificato"
+"Salvare il file modificato?"
 
 msgid "&Line number"
 msgstr "Numero di &linea"
 
 msgid "Pe&rcents"
-msgstr "Pe%rcentuale"
+msgstr "Pe&rcentuale"
 
 msgid "&Decimal offset"
 msgstr "Cifre &decimali"
@@ -4596,7 +4617,7 @@ msgid "ButtonBar|Ascii"
 msgstr "Testo"
 
 msgid "ButtonBar|HxSrch"
-msgstr "CercE"
+msgstr "CercEx"
 
 msgid "ButtonBar|UnWrap"
 msgstr "NoACapo"
@@ -4608,23 +4629,22 @@ msgid "ButtonBar|Hex"
 msgstr "Esadec"
 
 msgid "ButtonBar|Goto"
-msgstr "Vai.."
+msgstr "Vai"
 
 msgid "ButtonBar|Raw"
-msgstr "Normale"
+msgstr "Normal"
 
 msgid "ButtonBar|Parse"
-msgstr "Filtrat"
+msgstr "Filtro"
 
 msgid "ButtonBar|Unform"
-msgstr "NonForm"
+msgstr "NoForm"
 
 msgid "ButtonBar|Format"
-msgstr "Formatt"
+msgstr "Format"
 
-#, fuzzy
 msgid "Quick view"
-msgstr "&Vista veloce"
+msgstr "Vista veloce"
 
 msgid "Failed to read data from child stdout"
 msgstr "Fallita lettura da stdout processo figlio"
@@ -4656,8 +4676,9 @@ msgid ""
 "%s\n"
 "Not a regular file"
 msgstr ""
-"Impossibile salvare file:\n"
-"%s"
+"Impossibile visualizzare\n"
+"%s\n"
+"Non è un file regolare"
 
 #, c-format
 msgid ""
