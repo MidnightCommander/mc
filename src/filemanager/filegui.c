@@ -176,6 +176,14 @@ typedef enum
     USBDEVICE_SUPER_MAGIC = 0x9fa2
 } filegui_nonattrs_fs_t;
 
+// What to do with the destination of a single item, see filegui__check_dest()
+typedef enum
+{
+    DEST_OK = 0,  // start the operation
+    DEST_IS_DIR,  // error: a file cannot get the name of a directory
+    DEST_MERGE    // query: merge a directory into a directory with another name
+} dest_check_t;
+
 // Used for button result values
 typedef enum
 {
@@ -716,6 +724,165 @@ is_wildcarded (const char *p)
         }
     }
     return FALSE;
+}
+
+/* --------------------------------------------------------------------------------------------- */
+/**
+ * Make the default text of the destination input: hide a password, and escape the text,
+ * because the destination is a replacement pattern.
+ */
+
+static char *
+filegui__escape_dest (const char *def_text, gboolean shell_patterns)
+{
+    vfs_path_t *vpath;
+    char *tmp, *ret;
+
+    // no canonicalization: it would remove the trailing slash
+    vpath = vfs_path_from_str_flags (def_text, VPF_NO_CANON);
+    tmp = vfs_path_to_str_flags (vpath, 0, VPF_STRIP_PASSWORD);
+    vfs_path_free (vpath, TRUE);
+
+    ret = shell_patterns ? str_glob_escape (tmp) : str_regex_escape (tmp);
+    g_free (tmp);
+
+    return ret;
+}
+
+/* --------------------------------------------------------------------------------------------- */
+/**
+ * Last component of the destination.  It is empty if the destination ends with a slash.
+ */
+
+static char *
+filegui__dest_name (char *dest)
+{
+    char *name;
+
+    name = strrchr (dest, PATH_SEP);
+
+    return name == NULL ? dest : name + 1;
+}
+
+/* --------------------------------------------------------------------------------------------- */
+/**
+ * Split the destination into the directory, which stays in @dest, and the mask for the name,
+ * which is returned.  The mask "\\0" (the name of the source) means: into the directory.
+ */
+
+static char *
+filegui__split_dest (char *dest, gboolean only_one)
+{
+    char *name, *mask;
+
+    name = filegui__dest_name (dest);
+
+    // a trailing slash means "into"; else a single item's last component is its new name
+    if (*name == '\0' || (!only_one && !is_wildcarded (name)))
+        return g_strdup ("\\0");
+
+    mask = g_strdup (name);
+    *name = '\0';
+    return mask;
+}
+
+/* --------------------------------------------------------------------------------------------- */
+/**
+ * Check the destination of a single item before the operation starts.
+ *
+ * A destination without a trailing slash is the new name of the item.  If it is an existing
+ * directory, the user possibly wanted to put the item into it, as cp(1) and mv(1) do.
+ * A file cannot get this name.  A directory is merged into a directory with the same name,
+ * as Enter on the default destination always did.  A merge into a directory with another
+ * name needs a confirmation.  With "Dive into subdir if exists", a directory goes into it.
+ *
+ * @param ctx file operation context, with the options from the dialog
+ * @param src source item
+ * @param dest destination as it is in the dialog
+ * @param shell_patterns the type of the pattern escapes in @dest
+ *
+ * @return what to do with the destination
+ */
+
+static dest_check_t
+filegui__check_dest (const file_op_context_t *ctx, const char *src, const char *dest,
+                     gboolean shell_patterns)
+{
+    char *tmp, *path;
+    const char *name;
+    vfs_path_t *vpath;
+    struct stat st;
+    dest_check_t ret = DEST_OK;
+
+    tmp = tilde_expand (dest);
+    name = filegui__dest_name (tmp);
+
+    // a trailing slash means "into", and a mask is not a name
+    if (*name == '\0' || is_wildcarded (name))
+    {
+        g_free (tmp);
+        return DEST_OK;
+    }
+
+    // the path as the operation gets it, see filegui__escape_dest()
+    path = shell_patterns ? str_glob_unescape (tmp) : str_regex_unescape (tmp);
+    g_free (tmp);
+    name = filegui__dest_name (path);
+
+    vpath = vfs_path_from_str (path);
+    if (mc_stat (vpath, &st) == 0 && S_ISDIR (st.st_mode))
+    {
+        vfs_path_t *src_vpath;
+
+        src_vpath = vfs_path_from_str (src);
+        if (ctx->stat_func (src_vpath, &st) != 0 || !S_ISDIR (st.st_mode))
+            ret = DEST_IS_DIR;
+        else if (!ctx->dive_into_subdirs && strcmp (name, x_basename (src)) != 0)
+            ret = DEST_MERGE;
+        vfs_path_free (src_vpath, TRUE);
+    }
+    vfs_path_free (vpath, TRUE);
+    g_free (path);
+
+    return ret;
+}
+
+/* --------------------------------------------------------------------------------------------- */
+/**
+ * Show the result of filegui__check_dest() to the user.
+ *
+ * @return TRUE to start the operation, FALSE to edit the destination again
+ */
+
+static gboolean
+filegui__confirm_dest (const file_op_context_t *ctx, const char *src, const char *dest,
+                       gboolean shell_patterns)
+{
+    char *msg;
+    int result;
+
+    switch (filegui__check_dest (ctx, src, dest, shell_patterns))
+    {
+    case DEST_IS_DIR:
+        message (D_ERROR, MSG_ERROR,
+                 _ ("\"%s\" is a directory.\n"
+                    "To copy or move into it, end the destination with a slash."),
+                 dest);
+        return FALSE;
+
+    case DEST_MERGE:
+        msg = g_strdup_printf (_ ("\"%s\" is a directory.\n"
+                                  "To copy or move into it, end the destination with a slash.\n"
+                                  "Merge the source directory into it?"),
+                               dest);
+        query_set_sel (1);  // "No" is the safe answer
+        result = query_dialog (op_names[ctx->operation], msg, D_NORMAL, 2, _ ("&Yes"), _ ("&No"));
+        g_free (msg);
+        return result == 0;
+
+    default:
+        return TRUE;
+    }
 }
 
 /* --------------------------------------------------------------------------------------------- */
@@ -1321,32 +1488,25 @@ file_mask_dialog (file_op_context_t *ctx, gboolean only_one, const char *format,
 {
     gboolean preserve;
     size_t fmd_xlen;
-    vfs_path_t *vpath;
     gboolean source_easy_patterns = easy_patterns;
     char fmd_buf[BUF_MEDIUM];
     char *dest_dir = NULL;
     char *tmp;
     char *def_text_secure;
+    const char *src = only_one ? (const char *) text : NULL;  // text can be truncated below
 
     if (ctx == NULL)
         return NULL;
 
     // unselect checkbox if target filesystem doesn't support attributes
-    preserve = copymove_persistent_attr && filegui__check_attrs_on_fs (def_text);
+    tmp = g_path_get_dirname (def_text);  // def_text can name a file that does not exist yet
+    preserve = copymove_persistent_attr && filegui__check_attrs_on_fs (tmp);
+    g_free (tmp);
 
     ctx->stable_symlinks = FALSE;
     *do_bg = FALSE;
 
-    // filter out a possible password from def_text
-    vpath = vfs_path_from_str_flags (def_text, only_one ? VPF_NO_CANON : VPF_NONE);
-    tmp = vfs_path_to_str_flags (vpath, 0, VPF_STRIP_PASSWORD);
-    vfs_path_free (vpath, TRUE);
-
-    if (source_easy_patterns)
-        def_text_secure = str_glob_escape (tmp);
-    else
-        def_text_secure = str_regex_escape (tmp);
-    g_free (tmp);
+    def_text_secure = filegui__escape_dest (def_text, source_easy_patterns);
 
     if (only_one)
     {
@@ -1379,9 +1539,7 @@ file_mask_dialog (file_op_context_t *ctx, gboolean only_one, const char *format,
 
     {
         char *source_mask = NULL;
-        char *orig_mask;
         int val;
-        struct stat buf;
 
         quick_widget_t quick_widgets[] = {
             // clang-format off
@@ -1463,6 +1621,17 @@ file_mask_dialog (file_op_context_t *ctx, gboolean only_one, const char *format,
                 return NULL;
             }
 
+            if (src != NULL && !filegui__confirm_dest (ctx, src, dest_dir, source_easy_patterns))
+            {
+                // show the dialog again and propose the destination with a slash
+                g_free (def_text_secure);
+                def_text_secure = g_strconcat (dest_dir, PATH_SEP_STR, (char *) NULL);
+                quick_widgets[6].u.input.text = def_text_secure;  // "to:"
+                MC_PTR_FREE (dest_dir);
+                MC_PTR_FREE (source_mask);
+                continue;
+            }
+
             ctx->search_handle = mc_search_new (source_mask, NULL);
             if (ctx->search_handle != NULL)
                 break;
@@ -1484,36 +1653,14 @@ file_mask_dialog (file_op_context_t *ctx, gboolean only_one, const char *format,
         tmp = dest_dir;
         dest_dir = tilde_expand (tmp);
         g_free (tmp);
-        vpath = vfs_path_from_str (dest_dir);
 
-        ctx->dest_mask = strrchr (dest_dir, PATH_SEP);
-        if (ctx->dest_mask == NULL)
-            ctx->dest_mask = dest_dir;
-        else
-            ctx->dest_mask++;
-
-        orig_mask = ctx->dest_mask;
-
-        if (*ctx->dest_mask == '\0'
-            || (!ctx->dive_into_subdirs && !is_wildcarded (ctx->dest_mask)
-                && (!only_one || (mc_stat (vpath, &buf) == 0 && S_ISDIR (buf.st_mode))))
-            || (ctx->dive_into_subdirs
-                && ((!only_one && !is_wildcarded (ctx->dest_mask))
-                    || (only_one && mc_stat (vpath, &buf) == 0 && S_ISDIR (buf.st_mode)))))
-            ctx->dest_mask = g_strdup ("\\0");
-        else
-        {
-            ctx->dest_mask = g_strdup (ctx->dest_mask);
-            *orig_mask = '\0';
-        }
+        ctx->dest_mask = filegui__split_dest (dest_dir, only_one);
 
         if (*dest_dir == '\0')
         {
             g_free (dest_dir);
             dest_dir = g_strdup ("./");
         }
-
-        vfs_path_free (vpath, TRUE);
 
         if (val == B_USER)
             *do_bg = TRUE;
