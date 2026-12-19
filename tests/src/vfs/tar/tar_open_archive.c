@@ -810,6 +810,80 @@ END_TEST
 
 /* --------------------------------------------------------------------------------------------- */
 
+/* @DataSource("test_tar_pax_uid_gid_ds") */
+static const struct test_tar_pax_uid_gid_ds
+{
+    const char *xheader;
+    uid_t uid;
+    gid_t gid;
+} test_tar_pax_uid_gid_ds[] = {
+    // gid only
+    {
+        "12 gid=1000\n",
+        0,
+        1000,
+    },
+    // uid and gid
+    {
+        "12 uid=1000\n"
+        "12 gid=1000\n",
+        1000,
+        1000,
+    },
+    // gid that doesn't fit into the octal field of the ustar header
+    {
+        "15 gid=2097152\n",
+        0,
+        2097152,
+    },
+};
+
+/* @Test(dataSource = "test_tar_pax_uid_gid_ds") */
+START_PARAMETRIZED_TEST (test_tar_pax_uid_gid, test_tar_pax_uid_gid_ds)
+{
+    static const guint8 zero_blocks[2 * BLOCKSIZE] = { 0 };
+    GByteArray *archive;
+    char *dir, *path, *archive_path;
+    vfs_path_t *vpath, *member_vpath;
+    struct stat st;
+
+    // given: a member with its owner in a pax extended header
+    archive = g_byte_array_new ();
+    append_member (archive, "PaxHeader/a", XHDTYPE, data->xheader, strlen (data->xheader));
+    append_member (archive, "a", REGTYPE, "hello\n", 6);
+    g_byte_array_append (archive, zero_blocks, sizeof (zero_blocks));
+
+    dir = g_dir_make_tmp ("mctest-XXXXXX", NULL);
+    mctest_assert_not_null (dir);
+    path = g_build_filename (dir, "test.tar", (char *) NULL);
+    mctest_assert_true (
+        g_file_set_contents (path, (const char *) archive->data, (gssize) archive->len, NULL));
+    archive_path = g_strconcat (path, PATH_SEP_STR "utar" VFS_PATH_URL_DELIMITER, (char *) NULL);
+    vpath = vfs_path_from_str (archive_path);
+    member_vpath = vfs_path_append_new (vpath, "a", (char *) NULL);
+
+    // when
+    ck_assert_int_eq (mc_stat (member_vpath, &st), 0);
+
+    // then: the archive is opened without errors, and the owner is taken from the pax header
+    mctest_assert_null (message__text);
+    ck_assert_uint_eq (st.st_uid, data->uid);
+    ck_assert_uint_eq (st.st_gid, data->gid);
+
+    // cleanup
+    vfs_path_free (member_vpath, TRUE);
+    vfs_path_free (vpath, TRUE);
+    g_free (archive_path);
+    unlink (path);
+    g_free (path);
+    rmdir (dir);
+    g_free (dir);
+    g_byte_array_free (archive, TRUE);
+}
+END_PARAMETRIZED_TEST
+
+/* --------------------------------------------------------------------------------------------- */
+
 int
 main (void)
 {
@@ -829,6 +903,7 @@ main (void)
     tcase_add_test (tc_core, test_tar_eof_after_first_record);
     mctest_add_parameterized_test (tc_core, test_tar_cut_off, test_tar_cut_off_ds);
     tcase_add_test (tc_core, test_tar_parent_dirs);
+    mctest_add_parameterized_test (tc_core, test_tar_pax_uid_gid, test_tar_pax_uid_gid_ds);
     // ***********************************
 
     return mctest_run_all (tc_core);
