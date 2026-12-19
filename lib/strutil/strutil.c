@@ -362,11 +362,27 @@ str_translate_char (GIConv conv, const char *keys, const ssize_t ch_size, char *
 
     left = ch_size < 0 ? strlen (keys) : (size_t) ch_size;
 
+    /* Alpine Linux uses musl libc, where the iconv() function -- in accordance
+     * with the POSIX specification -- replaces valid characters that cannot
+     * be represented in the target encoding with an asterisk (*) without
+     * returning an error and returns a positive count of irreversible
+     * replacements (cnv > 0).
+     */
+
     cnv = g_iconv (conv, (gchar **) &keys, &left, &output, &osize);
     if (cnv == (size_t) (-1))
         return (errno == EINVAL) ? ESTR_PROBLEM : ESTR_FAILURE;
 
     output[0] = '\0';
+
+    /* To properly recognize an irreversible replacement in musl as a conversion
+     * failure, treat any non-zero return value from g_iconv() as a failure (cnv != 0).
+     * This check is also safe for glibc, because during strict conversion,
+     * a lossless translation always returns 0.
+     */
+    if (cnv > 0)
+        return ESTR_FAILURE;
+
     return ESTR_SUCCESS;
 }
 
