@@ -221,9 +221,19 @@ execute_cleanup_with_vfs_arg (const vfs_path_t *filename_vpath, vfs_path_t **loc
          * below unnecessary.
          */
         mc_stat (*localcopy_vpath, &st);
-        mc_ungetlocalcopy (filename_vpath, *localcopy_vpath, *mtime != st.st_mtime);
+
+        const gboolean file_changed = *mtime != st.st_mtime;
+
+        mc_ungetlocalcopy (filename_vpath, *localcopy_vpath, file_changed);
         vfs_path_free (*localcopy_vpath, TRUE);
         *localcopy_vpath = NULL;
+
+        // do_executev() updated the panels before the changes were written back
+        if (file_changed && mc_global.mc_run_mode == MC_RUN_FULL)
+        {
+            update_panels (UP_RELOAD, UP_KEEPSEL);
+            do_refresh ();
+        }
     }
 }
 

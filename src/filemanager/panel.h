@@ -160,7 +160,7 @@ void panel_re_sort (WPanel *panel);
 void panel_change_encoding (WPanel *panel);
 vfs_path_t *remove_encoding_from_path (const vfs_path_t *vpath);
 
-void update_panels (panel_update_flags_t flags, const char *current_file);
+MC_MOCKABLE void update_panels (panel_update_flags_t flags, const char *current_file);
 int set_panel_formats (WPanel *p);
 
 void panel_set_filter (WPanel *panel, const file_filter_t *filter);
