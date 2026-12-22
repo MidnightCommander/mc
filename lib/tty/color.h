@@ -62,6 +62,7 @@ void tty_colors_done (void);
 
 gboolean tty_use_colors (void);
 int tty_try_alloc_color_pair (const tty_color_pair_t *color, gboolean is_temp);
+int tty_color_pair_of_backgrounds (int color_fg, int color_bg);
 
 void tty_color_free_temp (void);
 void tty_color_free_all (void);

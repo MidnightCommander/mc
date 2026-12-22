@@ -104,6 +104,7 @@ gauge_callback (Widget *w, Widget *sender, widget_msg_t msg, int parm, void *dat
         {
             int gauge_len;
             int percentage, columns;
+            int eighths = 0;
             int total = g->max;
             int done = g->current;
 
@@ -123,19 +124,43 @@ gauge_callback (Widget *w, Widget *sender, widget_msg_t msg, int parm, void *dat
             gauge_len = w->rect.cols - 7;  // 7 positions for percentage
 
             percentage = (200 * done / total + 1) / 2;
-            columns = (2 * gauge_len * done / total + 1) / 2;
+            if (mc_global.utf8_display)
+            {
+                // the last cell of the bar is a block character: 1/8 .. 7/8 of it
+                const int e = (16 * gauge_len * done / total + 1) / 2;
+
+                columns = e / 8;
+                eighths = e % 8;
+            }
+            else
+                columns = (2 * gauge_len * done / total + 1) / 2;
             tty_print_char ('[');
             if (g->from_left_to_right)
             {
                 tty_setcolor (CORE_GAUGE_COLOR);
                 tty_printf ("%*s", columns, "");
+                if (eighths != 0)
+                {
+                    // the left part of the cell (U+258F: 1/8 .. U+2589: 7/8) in the bar color
+                    tty_setcolor (
+                        tty_color_pair_of_backgrounds (CORE_GAUGE_COLOR, colors[DLG_COLOR_NORMAL]));
+                    tty_print_anychar (0x2590 - eighths);
+                }
                 tty_setcolor (colors[DLG_COLOR_NORMAL]);
-                tty_printf ("%*s] %3d%%", gauge_len - columns, "", percentage);
+                tty_printf ("%*s] %3d%%", gauge_len - columns - (eighths != 0 ? 1 : 0), "",
+                            percentage);
             }
             else
             {
                 tty_setcolor (colors[DLG_COLOR_NORMAL]);
-                tty_printf ("%*s", gauge_len - columns, "");
+                tty_printf ("%*s", gauge_len - columns - (eighths != 0 ? 1 : 0), "");
+                if (eighths != 0)
+                {
+                    // the right part of the cell in the bar color: the left part is the background
+                    tty_setcolor (
+                        tty_color_pair_of_backgrounds (colors[DLG_COLOR_NORMAL], CORE_GAUGE_COLOR));
+                    tty_print_anychar (0x2590 - (8 - eighths));
+                }
                 tty_setcolor (CORE_GAUGE_COLOR);
                 tty_printf ("%*s", columns, "");
                 tty_setcolor (colors[DLG_COLOR_NORMAL]);
