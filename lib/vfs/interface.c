@@ -837,12 +837,23 @@ mc_tmpdir (void)
     {
         struct stat st;
 
-        if (lstat (tmpdir, &st) == 0 && S_ISDIR (st.st_mode) && st.st_uid == getuid ()
-            && (st.st_mode & 0777) == 0700)
+        if (lstat (tmpdir, &st) != 0)
+        {
+            /* The directory was removed while mc was running, e.g. by a cleaner of old files
+               in /tmp. Create it again under the same name: mkdir() fails if anything is
+               there, so the checks below still apply. */
+            if (errno != ENOENT || mkdir (tmpdir, 0700) != 0 || lstat (tmpdir, &st) != 0)
+                st.st_mode = 0;
+        }
+
+        if (S_ISDIR (st.st_mode) && st.st_uid == getuid () && (st.st_mode & 0777) == 0700)
             return tmpdir;
     }
 
     sys_tmp = getenv ("MC_TMPDIR");
+    // MC_TMPDIR may be the directory found unusable above: don't create the new one within it
+    if (sys_tmp != NULL && tmpdir != NULL && strcmp (sys_tmp, tmpdir) == 0)
+        sys_tmp = NULL;
     if (sys_tmp == NULL || !IS_PATH_SEP (sys_tmp[0]))
     {
         sys_tmp = getenv ("TMPDIR");
