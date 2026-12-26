@@ -24,6 +24,11 @@ Header section
             in that case). It is a convention to also include "16M" in the
             filename.
 
+        adaptive
+            Set the value to "true" if the skin derives its colors from those
+            of the terminal. See the "Adaptive skins" section below. Do not
+            set "256colors" or "truecolors" in this case.
+
 
 Color and attribute sections
 ============================
@@ -428,6 +433,46 @@ Aliases section
                 myfavattr = bold+italic
             [core]
                 _default_ = myfavfg;myfavbg;myfavattr
+
+
+Adaptive skins
+==============
+
+The usual color names, such as "blue" or "lightgray", look different in every
+terminal color scheme, and in some schemes a pair of them is hard to read. A
+skin with "adaptive = true" in its "[skin]" section uses the actual colors of
+the terminal instead. When such a skin is loaded, mc asks the terminal for its
+colors and defines these aliases, replacing those with the same names in the
+skin file:
+
+    text, base
+        Default text and background color of the terminal
+
+    surface, field
+        Background colors for elements above the panels (e.g. dialogs) and for
+        input lines in them
+
+    muted
+        Text color with less emphasis
+
+    shade
+        Background color of shadows
+
+    accent, red, green, yellow, orange, magenta, cyan
+        Colors that are distinct from the background, "accent" is based on blue
+
+They are true colors if the terminal supports that, and colors of the 256-color
+palette otherwise. If the text color of any pair in the skin is too close to its
+background, mc adjusts the text color. This is not done for a pair with a color
+that is one of the 16 basic colors.
+
+Use "default" rather than "base" as background if you'd like to keep the
+background image or transparency of the terminal.
+
+If the terminal does not report its colors, or supports less than 256 colors,
+the default skin is used.
+
+See auto.ini for an example.
 
 
 Color pair and attribute definitions

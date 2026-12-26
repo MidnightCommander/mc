@@ -1,6 +1,7 @@
 skindir = $(pkgdatadir)/skins
 
 SKINS = \
+	auto.ini \
 	dark.ini \
 	darkfar.ini \
 	default.ini \
