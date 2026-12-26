@@ -16,6 +16,7 @@ TTY_SRC = \
 	color.c color.h \
 	key.c key.h keyxdef.c \
 	mouse.c mouse.h \
+	palette.c palette.h \
 	tty-internal.c tty-internal.h \
 	tty.c tty.h \
 	win.c win.h
