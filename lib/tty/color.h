@@ -47,6 +47,9 @@ typedef struct
  */
 #define TTY_COLOR_MAP_OFFSET 4096
 
+/* Marks a color index that is an RGB value (0xRRGGBB) and not an entry of the palette */
+#define FLAG_TRUECOLOR (1 << 24)
+
 /*** enums ***************************************************************************************/
 
 /*** structures declarations (and typedefs of structures)*****************************************/
@@ -62,6 +65,8 @@ void tty_colors_done (void);
 
 gboolean tty_use_colors (void);
 int tty_try_alloc_color_pair (const tty_color_pair_t *color, gboolean is_temp);
+
+int tty_color_get_index_by_name (const char *color_name);
 
 void tty_color_free_temp (void);
 void tty_color_free_all (void);

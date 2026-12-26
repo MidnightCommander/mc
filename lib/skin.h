@@ -140,6 +140,7 @@ typedef struct mc_skin_struct
     GHashTable *colors;
     gboolean have_256_colors;
     gboolean have_true_colors;
+    gboolean is_adaptive;  // colors are derived from those of the terminal
 } mc_skin_t;
 
 /*** global variables defined in .c file *********************************************************/
