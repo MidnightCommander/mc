@@ -20,13 +20,13 @@ gboolean g_ptr_array_find_with_equal_func (GPtrArray *haystack, gconstpointer ne
                                            GEqualFunc equal_func, guint *index_);
 #endif
 
+#if !GLIB_CHECK_VERSION(2, 60, 0)
+void g_queue_clear_full (GQueue *queue, GDestroyNotify free_func);
+#endif
+
 #if !GLIB_CHECK_VERSION(2, 63, 3)
 void g_clear_slist (GSList **slist_ptr, GDestroyNotify destroy);
 void g_clear_list (GList **list_ptr, GDestroyNotify destroy);
-#endif
-
-#if !GLIB_CHECK_VERSION(2, 60, 0)
-void g_queue_clear_full (GQueue *queue, GDestroyNotify free_func);
 #endif
 
 #if !GLIB_CHECK_VERSION(2, 76, 0)
