@@ -323,7 +323,7 @@ tty_colorize_area (int y, int x, int rows, int cols, int color)
                            mc_tty_ncurses_color_pair_and_attrs_t, color)
                 .pair;
 
-    ctext = g_malloc (sizeof (cchar_t) * (cols + 1));
+    ctext = g_malloc_n (cols + 1, sizeof (cchar_t));
 
     for (int row = 0; row < rows; row++)
     {

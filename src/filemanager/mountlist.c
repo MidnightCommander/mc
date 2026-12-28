@@ -1336,7 +1336,7 @@ read_file_system_list (void)
                     if (!success && GetLastError () == ERROR_MORE_DATA)
                     {
                         g_free (malloced_buf);
-                        malloced_buf = (wchar_t *) g_malloc (bufsize * sizeof (wchar_t));
+                        malloced_buf = (wchar_t *) g_malloc_n (bufsize, sizeof (wchar_t));
                         buf = malloced_buf;
                     }
                     else

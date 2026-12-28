@@ -2091,11 +2091,11 @@ edit_init (WEdit *edit, const WRect *r, const edit_arg_t *arg)
 
     edit->undo_stack_size = START_STACK_SIZE;
     edit->undo_stack_size_mask = START_STACK_SIZE - 1;
-    edit->undo_stack = g_malloc0 ((edit->undo_stack_size + 10) * sizeof (long));
+    edit->undo_stack = g_malloc0_n (edit->undo_stack_size + 10, sizeof (long));
 
     edit->redo_stack_size = START_STACK_SIZE;
     edit->redo_stack_size_mask = START_STACK_SIZE - 1;
-    edit->redo_stack = g_malloc0 ((edit->redo_stack_size + 10) * sizeof (long));
+    edit->redo_stack = g_malloc0_n (edit->redo_stack_size + 10, sizeof (long));
 
     edit->utf8 = FALSE;
     edit->converter = str_cnv_from_term;
