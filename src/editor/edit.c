@@ -2295,7 +2295,7 @@ edit_push_undo_action (WEdit *edit, long c)
         {
             long *t;
 
-            t = g_realloc (edit->undo_stack, (edit->undo_stack_size * 2 + 10) * sizeof (long));
+            t = g_try_realloc_n (edit->undo_stack, edit->undo_stack_size * 2 + 10, sizeof (long));
             if (t != NULL)
             {
                 edit->undo_stack = t;
@@ -2385,7 +2385,7 @@ edit_push_redo_action (WEdit *edit, long c)
         {
             long *t;
 
-            t = g_realloc (edit->redo_stack, (edit->redo_stack_size * 2 + 10) * sizeof (long));
+            t = g_try_realloc_n (edit->redo_stack, edit->redo_stack_size * 2 + 10, sizeof (long));
             if (t != NULL)
             {
                 edit->redo_stack = t;
