@@ -114,6 +114,9 @@ Mooffie <mooffie@gmail.com>
 	New high-level mouse API
 	extfs helpers tester
 
+Nikolay Mukhanov <mukhanov@gmail.com>
+	Initial patch for handling of a redirected stdin
+
 Oliver Lange <modarin@bloody.in-berlin.de>
 	modarin256: set of 256-color skins
 

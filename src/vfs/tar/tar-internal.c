@@ -34,6 +34,7 @@
 
 #include <ctype.h>     // isdigit()
 #include <inttypes.h>  // uintmax_t
+#include <string.h>    // strlen()
 
 #include "lib/global.h"
 #include "lib/widget.h"   // message()
@@ -158,8 +159,9 @@ tar_seek_archive (tar_super_t *archive, off_t size)
     if (size <= skipped)
         return 0;
 
-    // Compute number of records to skip
-    nrec = (size - skipped) / record_size;
+    // Compute number of records to skip, but read the last one: a seek doesn't stop at the end of
+    // a cut-off archive
+    nrec = (size - skipped - 1) / record_size;
     if (nrec == 0)
         return 0;
 
@@ -510,7 +512,8 @@ off_from_header (const char *p, size_t s)
 union block *
 tar_find_next_block (tar_super_t *archive)
 {
-    if (current_block == record_end)
+    // after the end of the archive, tar_set_next_block_after() can go past the empty record
+    if (current_block >= record_end)
     {
         if (hit_eof)
             return NULL;
@@ -586,6 +589,63 @@ tar_skip_file (tar_super_t *archive, off_t size)
     }
 
     return TRUE;
+}
+
+/* --------------------------------------------------------------------------------------------- */
+
+gboolean
+tar_dumpdir_ok (char const *dumpdir, idx_t size)
+{
+    char const *p;
+    gboolean has_tempdir = FALSE;
+    char expect = '\0';
+
+    if (!(size > 0 && dumpdir[size - 1] == '\0' && (size == 1 || dumpdir[size - 2] == '\0')))
+        return FALSE;
+
+    for (p = dumpdir; *p != '\0'; p += strlen (p) + 1)
+    {
+        if (expect != '\0' && *p != expect)
+            return FALSE;
+
+        switch (*p)
+        {
+        case 'X':
+            if (has_tempdir)
+                return FALSE;
+            has_tempdir = TRUE;
+            break;
+
+        case 'R':
+            if (p[1] == '\0')
+            {
+                if (!has_tempdir)
+                    return FALSE;
+                has_tempdir = FALSE;
+            }
+            expect = 'T';
+            break;
+
+        case 'T':
+            if (expect != 'T')
+                return FALSE;
+            if (p[1] == '\0' && !has_tempdir)
+                return FALSE;
+            expect = '\0';
+            break;
+
+        case 'N':
+        case 'Y':
+        case 'D':
+            break;
+
+        default:
+            // FIXME: bail out?
+            break;
+        }
+    }
+
+    return (expect == '\0');
 }
 
 /* --------------------------------------------------------------------------------------------- */

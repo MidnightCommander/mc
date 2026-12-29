@@ -71,6 +71,64 @@ START_TEST (test_file_history_write_entry)
 END_TEST
 /* --------------------------------------------------------------------------------------------- */
 
+START_TEST (test_parse_entry_empty_name)
+{
+    GList *file_list = NULL;
+
+    file_history_parse_entry (" 1;0;5\n", &file_list);
+    ck_assert_ptr_null (file_list);
+}
+END_TEST
+/* --------------------------------------------------------------------------------------------- */
+
+/* @DataSource("parse_entry_edge_ds") */
+static const struct parse_entry_edge_ds
+{
+    const char *entry;
+    const char *expected_name;
+    const char *expected_pos;
+} parse_entry_edge_ds[] = {
+    {
+        "ba\\n 1;0;5\n",
+        "ba\n",
+        "1;0;5",
+    },
+    {
+        "foo ",
+        "foo",
+        "",
+    },
+    {
+        "foo 1;0;5",
+        "foo",
+        "1;0;5",
+    },
+    {
+        "foo 1;0;5\r\n",
+        "foo",
+        "1;0;5",
+    },
+};
+
+/* @Test(dataSource = "parse_entry_edge_ds") */
+START_PARAMETRIZED_TEST (test_parse_entry_edge, parse_entry_edge_ds)
+{
+    // given
+    GList *file_list = NULL;
+
+    // when
+    file_history_parse_entry (data->entry, &file_list);
+
+    // then
+    ck_assert_uint_eq (g_list_length (file_list), 1);
+    const file_history_data_t *e = file_list->data;
+    ck_assert_str_eq (e->file_name, data->expected_name);
+    ck_assert_str_eq (e->file_pos, data->expected_pos);
+    g_list_free_full (file_list, file_history_free_item);
+}
+END_PARAMETRIZED_TEST
+/* --------------------------------------------------------------------------------------------- */
+
 int
 main (void)
 {
@@ -80,6 +138,8 @@ main (void)
 
     // Add new tests here: ***************
     tcase_add_test (tc_core, test_file_history_parse_entry);
+    tcase_add_test (tc_core, test_parse_entry_empty_name);
+    mctest_add_parameterized_test (tc_core, test_parse_entry_edge, parse_entry_edge_ds);
     tcase_add_test (tc_core, test_file_history_write_entry);
     // ***********************************
 

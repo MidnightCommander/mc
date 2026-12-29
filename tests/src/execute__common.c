@@ -30,6 +30,7 @@
 #include "src/vfs/local/local.c"
 
 #include "src/execute.h"
+#include "src/filemanager/panel.h"  // update_panels()
 
 /* --------------------------------------------------------------------------------------------- */
 
@@ -174,14 +175,19 @@ message__deinit (void)
 static GPtrArray *mc_stat__vpath__captured = NULL;
 /* @ThenReturnValue */
 static int mc_stat__return_value = 0;
+/* @ThenReturnValue: each call returns a modification time that is later by this value */
+static time_t mc_stat__st_mtime__step;
 
 /* @Mock */
 int
-mc_stat (const vfs_path_t *vpath, struct stat *stat_ignored)
+mc_stat (const vfs_path_t *vpath, struct stat *st)
 {
-    (void) stat_ignored;
+    memset (st, 0, sizeof (*st));
     if (mc_stat__vpath__captured != NULL)
+    {
+        st->st_mtime = (time_t) mc_stat__vpath__captured->len * mc_stat__st_mtime__step;
         g_ptr_array_add (mc_stat__vpath__captured, vfs_path_clone (vpath));
+    }
     return mc_stat__return_value;
 }
 
@@ -189,6 +195,7 @@ static void
 mc_stat__init (void)
 {
     mc_stat__vpath__captured = g_ptr_array_new_with_free_func (vpath_captured_free);
+    mc_stat__st_mtime__step = 0;
 }
 
 static void
@@ -235,6 +242,21 @@ mc_ungetlocalcopy__deinit (void)
 
 /* --------------------------------------------------------------------------------------------- */
 
+/* @CapturedValue */
+static int update_panels__calls;
+
+/* @Mock */
+void
+update_panels (panel_update_flags_t flags, const char *current_file)
+{
+    (void) flags;
+    (void) current_file;
+
+    update_panels__calls++;
+}
+
+/* --------------------------------------------------------------------------------------------- */
+
 /* @Before */
 static void
 setup (void)
@@ -250,6 +272,7 @@ setup (void)
     message__init ();
     mc_stat__init ();
     mc_ungetlocalcopy__init ();
+    update_panels__calls = 0;
 }
 
 /* --------------------------------------------------------------------------------------------- */
