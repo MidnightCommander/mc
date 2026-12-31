@@ -388,7 +388,11 @@ do_link (link_type_t link_type, const char *fname)
         {
             char *s_str;
 
-            s_str = diff_two_paths (other_panel->cwd_vpath, s);
+            if (get_other_type () == view_listing)
+                s_str = diff_two_paths (other_panel->cwd_vpath, s);
+            else
+                // the new link is suggested in the directory of the file
+                s_str = g_strdup (x_basename (vfs_path_as_str (d)));
             vfs_path_free (s, TRUE);
             s = vfs_path_from_str_flags (s_str, VPF_NO_CANON);
             g_free (s_str);

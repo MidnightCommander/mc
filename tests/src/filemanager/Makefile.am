@@ -21,6 +21,7 @@ TESTS = \
 	filegui_is_wildcarded \
 	get_random_hint \
 	has_unquoted_metacharacters \
+	link_cmd \
 	update_panels
 
 check_PROGRAMS = $(TESTS)
@@ -48,6 +49,9 @@ filegui_is_wildcarded_SOURCES = \
 
 has_unquoted_metacharacters_SOURCES = \
 	has_unquoted_metacharacters.c
+
+link_cmd_SOURCES = \
+	link_cmd.c
 
 update_panels_SOURCES = \
 	update_panels.c
