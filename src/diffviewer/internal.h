@@ -30,14 +30,6 @@ typedef enum
     DIFF_COUNT = 2
 } diff_place_t;
 
-typedef enum
-{
-    DIFF_NONE = 0,
-    DIFF_ADD = 1,
-    DIFF_DEL = 2,
-    DIFF_CHG = 3
-} DiffState;
-
 /*** structures declarations (and typedefs of structures)*****************************************/
 
 typedef struct
