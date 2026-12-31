@@ -303,8 +303,19 @@ edit_save_file (WEdit *edit, const vfs_path_t *filename_vpath)
         file = (FILE *) fopen (savename, "w");
         if (file != NULL)
         {
+            gboolean write_error;
+
             filelen = edit_write_stream (edit, file);
-            fclose (file);
+            write_error = ferror (file) != 0;
+
+            // the rest of the file is written here
+            if (fclose (file) != 0 || write_error)
+            {
+                // the temporary file is incomplete, don't leave it on a full disk
+                if (this_save_mode != EDIT_QUICK_SAVE)
+                    mc_unlink (savename_vpath);
+                goto error_save;
+            }
         }
         else
         {
