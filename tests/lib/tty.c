@@ -1,7 +1,7 @@
 /*
    lib - tty function testing
 
-   Copyright (C) 2011-2026
+   Copyright (C) 2011-2027
    Free Software Foundation, Inc.
 
    This file is part of the Midnight Commander.

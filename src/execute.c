@@ -1,7 +1,7 @@
 /*
    Execution routines for GNU Midnight Commander
 
-   Copyright (C) 2003-2026
+   Copyright (C) 2003-2027
    Free Software Foundation, Inc.
 
    Written by:

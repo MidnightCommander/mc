@@ -1,7 +1,7 @@
 /*
    Provides a functions for working with shell.
 
-   Copyright (C) 2006-2026
+   Copyright (C) 2006-2027
    Free Software Foundation, Inc.
 
    Written by:

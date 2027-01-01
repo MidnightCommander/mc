@@ -1,7 +1,7 @@
 /*
    Find file command for the Midnight Commander
 
-   Copyright (C) 1995-2026
+   Copyright (C) 1995-2027
    Free Software Foundation, Inc.
 
    Written  by:

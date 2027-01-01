@@ -1,7 +1,7 @@
 /*
    src/vfs/local - tests for local_opendir() and local_readdir() functions
 
-   Copyright (C) 2026
+   Copyright (C) 2026-2027
    Free Software Foundation, Inc.
 
    Written by:

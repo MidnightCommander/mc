@@ -2,7 +2,7 @@
    Routines invoked by a function key
    They normally operate on the current panel.
 
-   Copyright (C) 1994-2026
+   Copyright (C) 1994-2027
    Free Software Foundation, Inc.
 
    Written by:

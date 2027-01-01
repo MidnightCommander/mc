@@ -1,7 +1,7 @@
 /*
    X11 support for the Midnight Commander.
 
-   Copyright (C) 2005-2026
+   Copyright (C) 2005-2027
    Free Software Foundation, Inc.
 
    Written by:

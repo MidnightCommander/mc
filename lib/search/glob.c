@@ -2,7 +2,7 @@
    Search text engine.
    Glob-style pattern matching
 
-   Copyright (C) 2009-2026
+   Copyright (C) 2009-2027
    Free Software Foundation, Inc.
 
    Written by:

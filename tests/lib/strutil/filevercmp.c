@@ -1,7 +1,7 @@
 /*
    lib/strutil - tests for lib/strutil/fileverscmp function.
 
-   Copyright (C) 2019-2026
+   Copyright (C) 2019-2027
    Free Software Foundation, Inc.
 
    Written by:

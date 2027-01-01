@@ -1,7 +1,7 @@
 /*
    Parse string into tokens.
 
-   Copyright (C) 2024-2026
+   Copyright (C) 2024-2027
    Free Software Foundation, Inc.
 
    Written by:

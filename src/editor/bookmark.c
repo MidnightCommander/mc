@@ -1,7 +1,7 @@
 /*
    Editor book mark handling
 
-   Copyright (C) 2001-2026
+   Copyright (C) 2001-2027
    Free Software Foundation, Inc.
 
    Written by:

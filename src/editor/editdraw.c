@@ -1,7 +1,7 @@
 /*
    Editor text drawing.
 
-   Copyright (C) 1996-2026
+   Copyright (C) 1996-2027
    Free Software Foundation, Inc.
 
    Written by:

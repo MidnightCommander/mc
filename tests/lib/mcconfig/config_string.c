@@ -1,7 +1,7 @@
 /*
    libmc - check mcconfig submodule. read and write config files
 
-   Copyright (C) 2011-2026
+   Copyright (C) 2011-2027
    Free Software Foundation, Inc.
 
    Written by:

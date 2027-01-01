@@ -1,7 +1,7 @@
 /*
    libmc - checks for initialization and deinitialization of WGroup widget
 
-   Copyright (C) 2020-2026
+   Copyright (C) 2020-2027
    The Free Software Foundation, Inc.
 
    Written by:

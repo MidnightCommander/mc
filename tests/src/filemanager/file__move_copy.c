@@ -2,7 +2,7 @@
    src/filemanager - tests for the copy and move operations on the marked files
    of a panel
 
-   Copyright (C) 2026
+   Copyright (C) 2026-2027
    Free Software Foundation, Inc.
 
    This file is part of the Midnight Commander.

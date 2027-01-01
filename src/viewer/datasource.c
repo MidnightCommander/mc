@@ -2,7 +2,7 @@
    Internal file viewer for the Midnight Commander
    Functions for datasources
 
-   Copyright (C) 1994-2026
+   Copyright (C) 1994-2027
    Free Software Foundation, Inc.
 
    Written by:

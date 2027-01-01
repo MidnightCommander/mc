@@ -1,7 +1,7 @@
 /*
    lib/vfs - test vfs_adjust_stat() functionality
 
-   Copyright (C) 2017-2026
+   Copyright (C) 2017-2027
    Free Software Foundation, Inc.
 
    Written by:

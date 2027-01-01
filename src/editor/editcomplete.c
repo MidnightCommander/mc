@@ -1,7 +1,7 @@
 /*
    Editor word completion engine
 
-   Copyright (C) 2021-2026
+   Copyright (C) 2021-2027
    Free Software Foundation, Inc.
 
    Written by:

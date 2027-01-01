@@ -1,7 +1,7 @@
 /*
    paths to configuration files
 
-   Copyright (C) 2010-2026
+   Copyright (C) 2010-2027
    Free Software Foundation, Inc.
 
    Written by:

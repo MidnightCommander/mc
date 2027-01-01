@@ -1,7 +1,7 @@
 /*
    lib - keycode_to_cntrl() function testing
 
-   Copyright (C) 2026
+   Copyright (C) 2026-2027
    Free Software Foundation, Inc.
 
    Written by:

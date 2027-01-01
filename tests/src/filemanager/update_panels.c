@@ -1,7 +1,7 @@
 /*
    src/filemanager - tests for update_panels() function
 
-   Copyright (C) 2026
+   Copyright (C) 2026-2027
    Free Software Foundation, Inc.
 
    This file is part of the Midnight Commander.

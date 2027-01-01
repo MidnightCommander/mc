@@ -1,6 +1,6 @@
 /* lib/vfs - tests for vfspath_len() function.
 
-   Copyright (C) 2011-2026
+   Copyright (C) 2011-2027
    Free Software Foundation, Inc.
 
    Written by:

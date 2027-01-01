@@ -1,7 +1,7 @@
 /*
    src/filemanager - exec_make_shell_string() function testing
 
-   Copyright (C) 2026
+   Copyright (C) 2026-2027
    Free Software Foundation, Inc.
 
    Written by:

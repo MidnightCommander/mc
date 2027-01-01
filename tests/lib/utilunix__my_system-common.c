@@ -1,7 +1,7 @@
 /*
    lib - common code for testing lib/utilinux:my_system() function
 
-   Copyright (C) 2013-2026
+   Copyright (C) 2013-2027
    Free Software Foundation, Inc.
 
    Written by:

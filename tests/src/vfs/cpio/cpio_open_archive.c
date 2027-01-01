@@ -1,7 +1,7 @@
 /*
    src/vfs/cpio - tests for opening of cpio archives
 
-   Copyright (C) 2026
+   Copyright (C) 2026-2027
    Free Software Foundation, Inc.
 
    Written by:

@@ -1,7 +1,7 @@
 /*
    Common code for testing functions in src/execute.c file.
 
-   Copyright (C) 2013-2026
+   Copyright (C) 2013-2027
 
    Free Software Foundation, Inc.
 

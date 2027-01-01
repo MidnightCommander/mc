@@ -10,7 +10,7 @@
    Janne Kukonlehto added much error recovery to them for being used
    in an interactive program.
 
-   Copyright (C) 1994-2026
+   Copyright (C) 1994-2027
    Free Software Foundation, Inc.
 
    Written by:

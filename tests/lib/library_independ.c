@@ -1,7 +1,7 @@
 /*
    libmc - check if library is independent to $(topsrc)/src directory
 
-   Copyright (C) 2011-2026
+   Copyright (C) 2011-2027
    Free Software Foundation, Inc.
 
    Written by:

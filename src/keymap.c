@@ -1,7 +1,7 @@
 /*
    Default values and initialization of keybinding engine
 
-   Copyright (C) 2009-2026
+   Copyright (C) 2009-2027
    Free Software Foundation, Inc.
 
    Written by:

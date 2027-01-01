@@ -1,6 +1,6 @@
 /* Rectangular class for Midnight Commander widgets
 
-   Copyright (C) 2020-2026
+   Copyright (C) 2020-2027
    The Free Software Foundation, Inc.
 
    Written by:

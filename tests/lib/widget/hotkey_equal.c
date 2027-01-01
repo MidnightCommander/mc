@@ -1,7 +1,7 @@
 /*
    lib/widget - tests for hotkey comparison
 
-   Copyright (C) 2019-2026
+   Copyright (C) 2019-2027
    Free Software Foundation, Inc.
 
    Written by:

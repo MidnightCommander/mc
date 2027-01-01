@@ -1,7 +1,7 @@
 /*
    libmc - checks for processing esc sequences in replace string
 
-   Copyright (C) 2011-2026
+   Copyright (C) 2011-2027
    Free Software Foundation, Inc.
 
    Written by:

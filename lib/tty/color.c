@@ -2,7 +2,7 @@
    Color setup.
    Interface functions.
 
-   Copyright (C) 1994-2026
+   Copyright (C) 1994-2027
    Free Software Foundation, Inc.
 
    Written by:

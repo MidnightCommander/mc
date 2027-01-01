@@ -1,7 +1,7 @@
 /*
    ASCII strings utilities
 
-   Copyright (C) 2007-2026
+   Copyright (C) 2007-2027
    Free Software Foundation, Inc.
 
    Written by:

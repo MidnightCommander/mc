@@ -1,7 +1,7 @@
 /*
    Chattr command -- for the Midnight Commander
 
-   Copyright (C) 2020-2026
+   Copyright (C) 2020-2027
    Free Software Foundation, Inc.
 
    Written by:
