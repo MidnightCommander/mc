@@ -6,7 +6,7 @@
 action=$1
 filetype=$2
 
-if [ -n "$DISPLAY" ]; then
+if [ -n "$DISPLAY" ] || [ -n "$WAYLAND_DISPLAY" ]; then
     [ -n "${MC_XDG_OPEN}" ] || MC_XDG_OPEN="xdg-open"
 fi
 
