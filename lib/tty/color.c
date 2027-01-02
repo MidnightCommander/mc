@@ -143,16 +143,58 @@ tty_use_colors (void)
 
 /* --------------------------------------------------------------------------------------------- */
 
+static int tty_alloc_color_pair_by_index (int ifg, int ibg, int attr, gboolean is_temp);
+
+/* --------------------------------------------------------------------------------------------- */
+
 int
 tty_try_alloc_color_pair (const tty_color_pair_t *color, gboolean is_temp)
 {
+    return tty_alloc_color_pair_by_index (tty_color_get_index_by_name (color->fg),
+                                          tty_color_get_index_by_name (color->bg),
+                                          tty_attr_get_bits (color->attrs), is_temp);
+}
+
+/* --------------------------------------------------------------------------------------------- */
+/**
+ * The color pair whose foreground is the background of color_fg and whose background is the
+ * background of color_bg (e.g. a block character drawn as a part of a bar of color_fg on
+ * color_bg). Returns color_bg if either is unknown.
+ */
+
+int
+tty_color_pair_of_backgrounds (int color_fg, int color_bg)
+{
+    const tty_color_lib_pair_t *fg = NULL, *bg = NULL;
+    GHashTableIter iter;
+    gpointer value;
+    const size_t ifg = (size_t) tty_maybe_map_color (color_fg);
+    const size_t ibg = (size_t) tty_maybe_map_color (color_bg);
+
+    g_hash_table_iter_init (&iter, mc_tty_color__hashtable);
+    while ((fg == NULL || bg == NULL) && g_hash_table_iter_next (&iter, NULL, &value))
+    {
+        const tty_color_lib_pair_t *p = (const tty_color_lib_pair_t *) value;
+
+        if (p->pair_index == ifg)
+            fg = p;
+        if (p->pair_index == ibg)
+            bg = p;
+    }
+
+    if (fg == NULL || bg == NULL)
+        return color_bg;
+
+    return tty_alloc_color_pair_by_index (fg->bg, bg->bg, 0, FALSE);
+}
+
+/* --------------------------------------------------------------------------------------------- */
+
+static int
+tty_alloc_color_pair_by_index (int ifg, int ibg, int attr, gboolean is_temp)
+{
     gchar *color_pair;
     tty_color_lib_pair_t *mc_color_pair;
-    int ifg, ibg, attr;
-
-    ifg = tty_color_get_index_by_name (color->fg);
-    ibg = tty_color_get_index_by_name (color->bg);
-    attr = tty_attr_get_bits (color->attrs);
 
     color_pair = g_strdup_printf ("%d.%d.%d", ifg, ibg, attr);
     if (color_pair == NULL)
