@@ -94,6 +94,7 @@ SYNTAXFILES =			\
 	spec.syntax		\
 	spice.syntax		\
 	sql.syntax		\
+	ssh.syntax		\
 	strace.syntax 		\
 	swift.syntax		\
 	swig.syntax		\
