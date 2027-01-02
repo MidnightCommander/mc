@@ -32,7 +32,15 @@ TESTS = \
 	usermenu__test_condition \
 	usermenu__test_expand_format
 
+if USE_DIFF
+TESTS += \
+	diffviewer__do_merge_hunk
+endif
+
 check_PROGRAMS = $(TESTS)
+
+diffviewer__do_merge_hunk_SOURCES = \
+	diffviewer__do_merge_hunk.c
 
 execute__execute_with_vfs_arg_SOURCES = \
 	execute__execute_with_vfs_arg.c

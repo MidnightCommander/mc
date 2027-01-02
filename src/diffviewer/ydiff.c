@@ -137,6 +137,7 @@ rewrite_backup_content (const vfs_path_t *from_file_name_vpath, const char *to_f
     char *contents;
     gsize length;
     const char *from_file_name;
+    gboolean ret;
 
     from_file_name = vfs_path_get_last_path_str (from_file_name_vpath);
     if (!g_file_get_contents (from_file_name, &contents, &length, NULL))
@@ -149,12 +150,12 @@ rewrite_backup_content (const vfs_path_t *from_file_name_vpath, const char *to_f
         return FALSE;
     }
 
-    length = fwrite ((const void *) contents, length, 1, backup_fd);
+    ret = fwrite ((const void *) contents, 1, length, backup_fd) == length;
 
-    fflush (backup_fd);
-    fclose (backup_fd);
+    if (fclose (backup_fd) != 0)
+        ret = FALSE;
     g_free (contents);
-    return TRUE;
+    return ret;
 }
 
 /* buffered I/O ************************************************************* */
@@ -1892,231 +1893,113 @@ find_next_hunk (const GArray *a, size_t pos)
  * Find start and end lines of the current hunk.
  *
  * @param dview WDiff widget
- * @return boolean and
- * start_line1 first line of current hunk (file[0])
- * end_line1 last line of current hunk (file[0])
- * start_line1 first line of current hunk (file[0])
- * end_line1 last line of current hunk (file[0])
+ * @param first first lines of the current hunk in both files
+ * @param last last lines of the current hunk in both files. If the hunk has no lines in a file,
+ *             the last line is the one before the first line.
+ *
+ * @return TRUE if there is a hunk at the current position, FALSE otherwise
  */
 
-static int
-get_current_hunk (WDiff *dview, int *start_line1, int *end_line1, int *start_line2, int *end_line2)
+static gboolean
+get_current_hunk (const WDiff *dview, int first[DIFF_COUNT], int last[DIFF_COUNT])
 {
     const GArray *a0 = dview->a[DIFF_LEFT];
-    const GArray *a1 = dview->a[DIFF_RIGHT];
-    size_t pos;
+    size_t start = dview->skip_rows;
+    diff_place_t ord;
+
+    // is file empty?
+    if (a0->len == 0 || g_array_index (a0, DIFFLN, start).ch == EQU_CH)
+        return FALSE;
+
+    // the hunk can start above the first visible row
+    while (start > 0 && g_array_index (a0, DIFFLN, start - 1).ch != EQU_CH)
+        start--;
+
+    for (ord = DIFF_LEFT; ord < DIFF_COUNT; ord++)
+    {
+        const GArray *a = dview->a[ord];
+        size_t pos;
+
+        // the row before the hunk has a line in both files
+        last[ord] = start == 0 ? 0 : g_array_index (a, DIFFLN, start - 1).line;
+        first[ord] = last[ord] + 1;
+
+        for (pos = start; pos < a->len && g_array_index (a, DIFFLN, pos).ch != EQU_CH; pos++)
+            if (g_array_index (a, DIFFLN, pos).line != 0)
+                last[ord] = g_array_index (a, DIFFLN, pos).line;
+    }
+
+    return TRUE;
+}
+
+/* --------------------------------------------------------------------------------------------- */
+/**
+ * Copy lines of file.
+ *
+ * @param to output file
+ * @param filename name of input file
+ * @param first first line to copy
+ * @param last last line to copy
+ * @param prev last character written to the output file so far
+ *
+ * @return TRUE on success, FALSE otherwise
+ */
+
+static gboolean
+copy_lines (FILE *to, const char *filename, int first, int last, int *prev)
+{
+    FILE *from;
+    int line = 1;
     int ch;
-    int res = 0;
+    gboolean started = FALSE;
+    gboolean ret;
 
-    // Is file empty?
-    if (a0->len == 0)
-        return 0;
+    from = fopen (filename, "r");
+    if (from == NULL)
+        return FALSE;
 
-    *start_line1 = 1;
-    *start_line2 = 1;
-    *end_line1 = 1;
-    *end_line2 = 1;
-
-    pos = dview->skip_rows;
-    ch = ((DIFFLN *) &g_array_index (a0, DIFFLN, pos))->ch;
-    if (ch != EQU_CH)
+    while (line <= last && (ch = fgetc (from)) != EOF)
     {
-        switch (ch)
+        if (line >= first)
         {
-        case ADD_CH:
-            res = DIFF_DEL;
-            break;
-        case DEL_CH:
-            res = DIFF_ADD;
-            break;
-        case CHG_CH:
-            res = DIFF_CHG;
-            break;
-        default:
-            break;
+            if (!started && *prev != '\n')
+                fputc ('\n', to);  // the previous part ended without a newline
+            started = TRUE;
+            fputc (ch, to);
+            *prev = ch;
         }
-
-        for (; pos > 0 && ((DIFFLN *) &g_array_index (a0, DIFFLN, pos))->ch != EQU_CH; pos--)
-            ;
-        if (pos > 0)
-        {
-            *start_line1 = ((DIFFLN *) &g_array_index (a0, DIFFLN, pos))->line + 1;
-            *start_line2 = ((DIFFLN *) &g_array_index (a1, DIFFLN, pos))->line + 1;
-        }
-
-        for (pos = dview->skip_rows;
-             pos < a0->len && ((DIFFLN *) &g_array_index (a0, DIFFLN, pos))->ch != EQU_CH; pos++)
-        {
-            int l0, l1;
-
-            l0 = ((DIFFLN *) &g_array_index (a0, DIFFLN, pos))->line;
-            l1 = ((DIFFLN *) &g_array_index (a1, DIFFLN, pos))->line;
-            if (l0 > 0)
-                *end_line1 = MAX (*start_line1, l0);
-            if (l1 > 0)
-                *end_line2 = MAX (*start_line2, l1);
-        }
-    }
-    return res;
-}
-
-/* --------------------------------------------------------------------------------------------- */
-/**
- * Remove hunk from file.
- *
- * @param dview           WDiff widget
- * @param merge_file      file stream for writing data
- * @param from1           first line of hunk
- * @param to1             last line of hunk
- * @param merge_direction in what direction files should be merged
- */
-
-static void
-dview_remove_hunk (WDiff *dview, FILE *merge_file, int from1, int to1,
-                   action_direction_t merge_direction)
-{
-    int line;
-    char buf[BUF_10K];
-    FILE *f0;
-
-    if (merge_direction == FROM_RIGHT_TO_LEFT)
-        f0 = fopen (dview->file[DIFF_RIGHT], "r");
-    else
-        f0 = fopen (dview->file[DIFF_LEFT], "r");
-
-    for (line = 0; fgets (buf, sizeof (buf), f0) != NULL && line < from1 - 1; line++)
-        fputs (buf, merge_file);
-
-    while (fgets (buf, sizeof (buf), f0) != NULL)
-    {
-        line++;
-        if (line >= to1)
-            fputs (buf, merge_file);
-    }
-    fclose (f0);
-}
-
-/* --------------------------------------------------------------------------------------------- */
-/**
- * Add hunk to file.
- *
- * @param dview           WDiff widget
- * @param merge_file      file stream for writing data
- * @param from1           first line of source hunk
- * @param from2           first line of destination hunk
- * @param to1             last line of source hunk
- * @param merge_direction in what direction files should be merged
- */
-
-static void
-dview_add_hunk (WDiff *dview, FILE *merge_file, int from1, int from2, int to2,
-                action_direction_t merge_direction)
-{
-    int line;
-    char buf[BUF_10K];
-    FILE *f0, *f1;
-
-    if (merge_direction == FROM_RIGHT_TO_LEFT)
-    {
-        f0 = fopen (dview->file[DIFF_RIGHT], "r");
-        f1 = fopen (dview->file[DIFF_LEFT], "r");
-    }
-    else
-    {
-        f0 = fopen (dview->file[DIFF_LEFT], "r");
-        f1 = fopen (dview->file[DIFF_RIGHT], "r");
+        if (ch == '\n')
+            line++;
     }
 
-    for (line = 0; fgets (buf, sizeof (buf), f0) != NULL && line < from1 - 1; line++)
-        fputs (buf, merge_file);
-    for (line = 0; fgets (buf, sizeof (buf), f1) != NULL && line <= to2;)
-    {
-        line++;
-        if (line >= from2)
-            fputs (buf, merge_file);
-    }
-    while (fgets (buf, sizeof (buf), f0) != NULL)
-        fputs (buf, merge_file);
+    ret = ferror (from) == 0;
+    fclose (from);
 
-    fclose (f0);
-    fclose (f1);
-}
-
-/* --------------------------------------------------------------------------------------------- */
-/**
- * Replace hunk in file.
- *
- * @param dview           WDiff widget
- * @param merge_file      file stream for writing data
- * @param from1           first line of source hunk
- * @param to1             last line of source hunk
- * @param from2           first line of destination hunk
- * @param to2             last line of destination hunk
- * @param merge_direction in what direction files should be merged
- */
-
-static void
-dview_replace_hunk (WDiff *dview, FILE *merge_file, int from1, int to1, int from2, int to2,
-                    action_direction_t merge_direction)
-{
-    int line1, line2;
-    char buf[BUF_10K];
-    FILE *f0, *f1;
-
-    if (merge_direction == FROM_RIGHT_TO_LEFT)
-    {
-        f0 = fopen (dview->file[DIFF_RIGHT], "r");
-        f1 = fopen (dview->file[DIFF_LEFT], "r");
-    }
-    else
-    {
-        f0 = fopen (dview->file[DIFF_LEFT], "r");
-        f1 = fopen (dview->file[DIFF_RIGHT], "r");
-    }
-
-    for (line1 = 0; fgets (buf, sizeof (buf), f0) != NULL && line1 < from1 - 1; line1++)
-        fputs (buf, merge_file);
-    for (line2 = 0; fgets (buf, sizeof (buf), f1) != NULL && line2 <= to2;)
-    {
-        line2++;
-        if (line2 >= from2)
-            fputs (buf, merge_file);
-    }
-    while (fgets (buf, sizeof (buf), f0) != NULL)
-    {
-        line1++;
-        if (line1 > to1)
-            fputs (buf, merge_file);
-    }
-    fclose (f0);
-    fclose (f1);
+    return ret;
 }
 
 /* --------------------------------------------------------------------------------------------- */
 /**
  * Merge hunk.
  *
- * @param dview           WDiff widget
+ * @param dview WDiff widget
  * @param merge_direction in what direction files should be merged
  */
 
 static void
 do_merge_hunk (WDiff *dview, action_direction_t merge_direction)
 {
-    int from1, to1, from2, to2;
-    int hunk;
+    int first[DIFF_COUNT], last[DIFF_COUNT];
     diff_place_t n_merge = (merge_direction == FROM_RIGHT_TO_LEFT) ? DIFF_RIGHT : DIFF_LEFT;
+    diff_place_t n_other = (merge_direction == FROM_RIGHT_TO_LEFT) ? DIFF_LEFT : DIFF_RIGHT;
 
-    if (merge_direction == FROM_RIGHT_TO_LEFT)
-        hunk = get_current_hunk (dview, &from2, &to2, &from1, &to1);
-    else
-        hunk = get_current_hunk (dview, &from1, &to1, &from2, &to2);
-
-    if (hunk > 0)
+    if (get_current_hunk (dview, first, last))
     {
         int merge_file_fd;
         FILE *merge_file;
         vfs_path_t *merge_file_name_vpath = NULL;
+        int prev = '\n';
+        gboolean ok;
 
         if (!dview->merged[n_merge])
         {
@@ -2137,34 +2020,18 @@ do_merge_hunk (WDiff *dview, action_direction_t merge_direction)
 
         merge_file = fdopen (merge_file_fd, "w");
 
-        switch (hunk)
-        {
-        case DIFF_DEL:
-            if (merge_direction == FROM_RIGHT_TO_LEFT)
-                dview_add_hunk (dview, merge_file, from1, from2, to2, FROM_RIGHT_TO_LEFT);
-            else
-                dview_remove_hunk (dview, merge_file, from1, to1, FROM_LEFT_TO_RIGHT);
-            break;
-        case DIFF_ADD:
-            if (merge_direction == FROM_RIGHT_TO_LEFT)
-                dview_remove_hunk (dview, merge_file, from1, to1, FROM_RIGHT_TO_LEFT);
-            else
-                dview_add_hunk (dview, merge_file, from1, from2, to2, FROM_LEFT_TO_RIGHT);
-            break;
-        case DIFF_CHG:
-            dview_replace_hunk (dview, merge_file, from1, to1, from2, to2, merge_direction);
-            break;
-        default:
-            break;
-        }
-        fflush (merge_file);
-        fclose (merge_file);
-        {
-            int res;
+        // replace the lines of the hunk with those of the other file
+        ok = copy_lines (merge_file, dview->file[n_merge], 1, first[n_merge] - 1, &prev)
+            && copy_lines (merge_file, dview->file[n_other], first[n_other], last[n_other], &prev)
+            && copy_lines (merge_file, dview->file[n_merge], last[n_merge] + 1, INT_MAX, &prev);
 
-            res = rewrite_backup_content (merge_file_name_vpath, dview->file[n_merge]);
-            (void) res;
-        }
+        ok = ferror (merge_file) == 0 && ok;
+        ok = fclose (merge_file) == 0 && ok;
+        ok = ok && rewrite_backup_content (merge_file_name_vpath, dview->file[n_merge]);
+
+        if (!ok)
+            file_error_message (_ ("Cannot merge file\n%s"), dview->file[n_merge]);
+
         mc_unlink (merge_file_name_vpath);
         vfs_path_free (merge_file_name_vpath, TRUE);
     }
