@@ -42,6 +42,8 @@
 #include <signal.h>
 #include <ctype.h>  // is_digit()
 #include <sys/stat.h>
+#include <sys/file.h>  // flock()
+#include <fcntl.h>
 #include <unistd.h>
 #include <dirent.h>
 #include <pwd.h>
@@ -817,6 +819,36 @@ mc_mkstemps (vfs_path_t **pname_vpath, const char *prefix, const char *suffix)
 
 /* --------------------------------------------------------------------------------------------- */
 /**
+ * Hold a shared BSD lock on the temporary directory while mc runs: systemd-tmpfiles skips
+ * locked directories and everything below them when it removes old files, see tmpfiles.d(5).
+ */
+
+static void
+mc_tmpdir_lock (const char *tmpdir)
+{
+#ifdef LOCK_SH
+    static int lock_fd = -1;
+
+    if (lock_fd != -1)
+        close (lock_fd);
+
+    lock_fd = open (tmpdir, O_RDONLY);
+    if (lock_fd != -1)
+    {
+        (void) fcntl (lock_fd, F_SETFD, FD_CLOEXEC);
+        if (flock (lock_fd, LOCK_SH | LOCK_NB) != 0)
+        {
+            close (lock_fd);
+            lock_fd = -1;
+        }
+    }
+#else
+    (void) tmpdir;
+#endif
+}
+
+/* --------------------------------------------------------------------------------------------- */
+/**
  * Return the directory where mc should keep its temporary files.
  * This directory is (in Bourne shell terms) "${TMPDIR=/tmp}/mc-XXXXXX"
  * When called the first time, the directory is created if needed.
@@ -843,6 +875,10 @@ mc_tmpdir (void)
     }
 
     sys_tmp = getenv ("MC_TMPDIR");
+    /* MC_TMPDIR may be the directory found unusable above, e.g. removed by a cleaner of old
+       files in /tmp: don't create the new one within it */
+    if (sys_tmp != NULL && tmpdir != NULL && strcmp (sys_tmp, tmpdir) == 0)
+        sys_tmp = NULL;
     if (sys_tmp == NULL || !IS_PATH_SEP (sys_tmp[0]))
     {
         sys_tmp = getenv ("TMPDIR");
@@ -856,7 +892,10 @@ mc_tmpdir (void)
 
     tmpdir = g_mkdtemp (buffer);
     if (tmpdir != NULL)
+    {
         g_setenv ("MC_TMPDIR", tmpdir, TRUE);
+        mc_tmpdir_lock (tmpdir);
+    }
     else
     {
         fprintf (stderr,

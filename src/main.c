@@ -451,6 +451,14 @@ main (int argc, char *argv[])
        normally, temporary directory should be empty */
     vfs_expire (TRUE);
     (void) mc_rmdir (tmp_vpath);
+    if (tmp_vpath != NULL)
+    {
+        // mc_tmpdir() creates a new directory if the first one was removed
+        const char *cur_tmpdir = getenv ("MC_TMPDIR");
+
+        if (cur_tmpdir != NULL && strcmp (cur_tmpdir, vfs_path_as_str (tmp_vpath)) != 0)
+            (void) rmdir (cur_tmpdir);
+    }
     vfs_path_free (tmp_vpath, TRUE);
 
     // Virtual File System shutdown
