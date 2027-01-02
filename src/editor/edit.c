@@ -439,13 +439,11 @@ edit_load_file (WEdit *edit)
         if (edit->filename_vpath != NULL
             && *(vfs_path_get_by_index (edit->filename_vpath, 0)->path) != '\0')
         {
-            edit->undo_stack_disable = 1;
             if (edit_insert_file (edit, edit->filename_vpath) < 0)
             {
                 edit_clean (edit);
                 return FALSE;
             }
-            edit->undo_stack_disable = 0;
         }
     }
     edit->lb = LB_ASIS;
@@ -1194,6 +1192,7 @@ edit_do_undo (WEdit *edit)
     long count = 0;
 
     edit->undo_stack_disable = 1;  // don't record undo's onto undo stack!
+    edit->redo_key_pushed = 0;
     edit->over_col = 0;
 
     while ((ac = edit_pop_undo_action (edit)) < KEY_PRESS)
@@ -1299,9 +1298,11 @@ edit_do_redo (WEdit *edit)
             edit_cursor_move (edit, -1);
             break;
         case BACKSPACE:
+        case BACKSPACE_BR:
             edit_backspace (edit, TRUE);
             break;
         case DELCHAR:
+        case DELCHAR_BR:
             edit_delete (edit, TRUE);
             break;
         case COLUMN_ON:
@@ -1324,12 +1325,14 @@ edit_do_redo (WEdit *edit)
             b = edit_buffer_get_bol (&edit->buffer, edit->mark1);
             edit->column1 = (long) edit_move_forward3 (edit, b, 0, edit->mark1);
         }
-        else if (ac >= MARK_2 - 2 && ac < KEY_PRESS)
+        else if (ac >= MARK_2 - 2 && ac < MARK_CURS - 2)
         {
             edit->mark2 = ac - MARK_2;
             b = edit_buffer_get_bol (&edit->buffer, edit->mark2);
             edit->column2 = (long) edit_move_forward3 (edit, b, 0, edit->mark2);
         }
+        else if (ac >= MARK_CURS - 2 && ac < KEY_PRESS)
+            edit->end_mark_curs = ac - MARK_CURS;
         // more than one pop usually means something big
         if (count++ != 0)
             edit->force |= REDRAW_PAGE;
@@ -1799,6 +1802,25 @@ edit_insert_column_from_file (WEdit *edit, int file, off_t *start_pos, off_t *en
 }
 
 /* --------------------------------------------------------------------------------------------- */
+/**
+ * Check whether the key continues a UTF-8 character started by the previous key.
+ *
+ * The terminal sends a UTF-8 character one byte at a time. A continuation byte (10xxxxxx)
+ * belongs to the key press of the first byte, so undo and redo handle the whole character.
+ *
+ * The value of the byte is sufficient: edit_translate_key() gives a continuation byte to the
+ * editor only after the first byte of a valid character. With an 8-bit terminal or an 8-bit
+ * text, each key is a complete character.
+ */
+
+static gboolean
+edit_key_goes_on_char (const WEdit *edit, int char_for_insertion)
+{
+    return mc_global.utf8_display && edit->utf8 && char_for_insertion >= 0x80
+        && char_for_insertion <= 0xBF;
+}
+
+/* --------------------------------------------------------------------------------------------- */
 /*** public functions ****************************************************************************/
 /* --------------------------------------------------------------------------------------------- */
 
@@ -1898,99 +1920,46 @@ edit_get_write_filter (const vfs_path_t *write_name_vpath, const vfs_path_t *fil
 off_t
 edit_write_stream (WEdit *edit, FILE *f)
 {
-    long i;
+    const char *lb;
+    off_t i;
 
-    if (edit->lb == LB_ASIS)
+    switch (edit->lb)
     {
-        for (i = 0; i < edit->buffer.size; i++)
-            if (fputc (edit_buffer_get_byte (&edit->buffer, i), f) < 0)
-                break;
-        return i;
+    case LB_UNIX:
+        lb = "\n";
+        break;
+    case LB_WIN:
+        lb = "\r\n";
+        break;
+    case LB_MAC:
+        lb = "\r";
+        break;
+    default:
+        lb = NULL;
+        break;
     }
 
-    // change line breaks
     for (i = 0; i < edit->buffer.size; i++)
     {
-        unsigned char c;
+        const int c = edit_buffer_get_byte (&edit->buffer, i);
 
-        c = edit_buffer_get_byte (&edit->buffer, i);
-        if (!(c == '\n' || c == '\r'))
+        if (lb == NULL || (c != '\r' && c != '\n'))
         {
-            // not line break
             if (fputc (c, f) < 0)
                 return i;
         }
         else
-        {  // (c == '\n' || c == '\r')
-            unsigned char c1;
-
-            c1 = edit_buffer_get_byte (&edit->buffer, i + 1);  // next char
-
-            switch (edit->lb)
-            {
-            case LB_UNIX:  // replace "\r\n" or '\r' to '\n'
-                // put one line break unconditionally
-                if (fputc ('\n', f) < 0)
-                    return i;
-
-                i++;  // 2 chars are processed
-
-                if (c == '\r' && c1 == '\n')
-                    // Windows line break; go to the next char
-                    break;
-
-                if (c == '\r' && c1 == '\r')
-                {
-                    // two Macintosh line breaks; put second line break
-                    if (fputc ('\n', f) < 0)
-                        return i;
-                    break;
-                }
-
-                if (fputc (c1, f) < 0)
-                    return i;
-                break;
-
-            case LB_WIN:  // replace '\n' or '\r' to "\r\n"
-                // put one line break unconditionally
-                if (fputc ('\r', f) < 0 || fputc ('\n', f) < 0)
-                    return i;
-
-                if (c == '\r' && c1 == '\n')
-                    // Windows line break; go to the next char
-                    i++;
-                break;
-
-            case LB_MAC:  // replace "\r\n" or '\n' to '\r'
-                // put one line break unconditionally
-                if (fputc ('\r', f) < 0)
-                    return i;
-
-                i++;  // 2 chars are processed
-
-                if (c == '\r' && c1 == '\n')
-                    // Windows line break; go to the next char
-                    break;
-
-                if (c == '\n' && c1 == '\n')
-                {
-                    // two Windows line breaks; put second line break
-                    if (fputc ('\r', f) < 0)
-                        return i;
-                    break;
-                }
-
-                if (fputc (c1, f) < 0)
-                    return i;
-                break;
-            case LB_ASIS:  // default without changes
-            default:
-                break;
-            }
+        {
+            // write each "\r\n", "\r" and "\n" as one line break of the selected type
+            if (fputs (lb, f) < 0)
+                return i;
+            if (c == '\r' && i + 1 < edit->buffer.size
+                && edit_buffer_get_byte (&edit->buffer, i + 1) == '\n')
+                i++;
         }
     }
 
-    return edit->buffer.size;
+    return i;
 }
 
 /* --------------------------------------------------------------------------------------------- */
@@ -2391,6 +2360,10 @@ edit_push_undo_action (WEdit *edit, long c)
     unsigned long sp = edit->undo_stack_pointer;
     unsigned long spm1;
 
+    // the load of a file is not an action of the user: there is nothing to undo or redo
+    if (edit->loading_done == 0)
+        return;
+
     // first enlarge the stack if necessary
     if (sp > edit->undo_stack_size - 10)
     {  // say
@@ -2410,9 +2383,14 @@ edit_push_undo_action (WEdit *edit, long c)
         }
     }
     spm1 = (edit->undo_stack_pointer - 1) & edit->undo_stack_size_mask;
+    // all actions of one undo step go to the redo stack under one KEY_PRESS mark
     if (edit->undo_stack_disable)
     {
-        edit_push_redo_action (edit, KEY_PRESS);
+        if (edit->redo_key_pushed == 0)
+        {
+            edit_push_redo_action (edit, KEY_PRESS);
+            edit->redo_key_pushed = 1;
+        }
         edit_push_redo_action (edit, c);
         return;
     }
@@ -2595,6 +2573,7 @@ edit_insert (WEdit *edit, int c)
     // update markers
     edit->mark1 += (edit->mark1 > edit->buffer.curs1) ? 1 : 0;
     edit->mark2 += (edit->mark2 > edit->buffer.curs1) ? 1 : 0;
+    edit->end_mark_curs += (edit->end_mark_curs > edit->buffer.curs1) ? 1 : 0;
     edit->last_get_rule += (edit->last_get_rule > edit->buffer.curs1) ? 1 : 0;
 
     edit_buffer_insert (&edit->buffer, c);
@@ -2627,6 +2606,7 @@ edit_insert_ahead (WEdit *edit, int c)
 
     edit->mark1 += (edit->mark1 >= edit->buffer.curs1) ? 1 : 0;
     edit->mark2 += (edit->mark2 >= edit->buffer.curs1) ? 1 : 0;
+    edit->end_mark_curs += (edit->end_mark_curs >= edit->buffer.curs1) ? 1 : 0;
     edit->last_get_rule += (edit->last_get_rule >= edit->buffer.curs1) ? 1 : 0;
 
     edit_buffer_insert_ahead (&edit->buffer, c);
@@ -2671,12 +2651,11 @@ edit_delete (WEdit *edit, gboolean byte_delete)
     for (i = 1; i <= char_length; i++)
     {
         if (edit->mark1 > edit->buffer.curs1)
-        {
             edit->mark1--;
-            edit->end_mark_curs--;
-        }
         if (edit->mark2 > edit->buffer.curs1)
             edit->mark2--;
+        if (edit->end_mark_curs > edit->buffer.curs1)
+            edit->end_mark_curs--;
         if (edit->last_get_rule > edit->buffer.curs1)
             edit->last_get_rule--;
 
@@ -2727,12 +2706,11 @@ edit_backspace (WEdit *edit, gboolean byte_delete)
     for (i = 1; i <= char_length; i++)
     {
         if (edit->mark1 >= edit->buffer.curs1)
-        {
             edit->mark1--;
-            edit->end_mark_curs--;
-        }
         if (edit->mark2 >= edit->buffer.curs1)
             edit->mark2--;
+        if (edit->end_mark_curs >= edit->buffer.curs1)
+            edit->end_mark_curs--;
         if (edit->last_get_rule >= edit->buffer.curs1)
             edit->last_get_rule--;
 
@@ -3130,7 +3108,10 @@ eval_marks (WEdit *edit, off_t *start_mark, off_t *end_mark)
         return FALSE;
     }
 
-    if (edit->end_mark_curs < 0)
+    if (edit->mark2 >= 0)
+        // the selection is complete: its end is mark2 and does not follow the cursor
+        end_mark_curs = edit->mark2;
+    else if (edit->end_mark_curs < 0)
         end_mark_curs = edit->buffer.curs1;
     else
         end_mark_curs = edit->end_mark_curs;
@@ -3352,7 +3333,8 @@ edit_execute_key_command (WEdit *edit, long command, int char_for_insertion)
         record_macro_buf[macro_index++].ch = char_for_insertion;
     }
     // record the beginning of a set of editing actions initiated by a key press
-    if (command != CK_Undo && command != CK_ExtendedKeyMap)
+    if (command != CK_Undo && command != CK_ExtendedKeyMap
+        && !edit_key_goes_on_char (edit, char_for_insertion))
         edit_push_key_press (edit);
 
     edit_execute_cmd (edit, command, char_for_insertion);
