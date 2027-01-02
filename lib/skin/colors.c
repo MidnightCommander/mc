@@ -317,6 +317,9 @@ mc_skin_color_get_from_ini_file (mc_skin_t *mc_skin, const gchar *group, const g
 
     g_strfreev (values);
 
+    if (mc_skin->is_adaptive)
+        mc_skin_adaptive_correct_color (mc_skin_color);
+
     mc_skin_color->pair_index = tty_try_alloc_color_pair (mc_skin_color, FALSE);
 
     return mc_skin_color;

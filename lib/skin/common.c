@@ -86,6 +86,7 @@ static void
 mc_skin_reinit (void)
 {
     mc_skin_deinit ();
+    mc_skin__default.is_adaptive = FALSE;
     mc_skin__default.name = mc_skin_get_default_name ();
     mc_skin__default.colors =
         g_hash_table_new_full (g_str_hash, g_str_equal, g_free, mc_skin_hash_destroy_value);
@@ -107,6 +108,31 @@ mc_skin_try_to_load_default (void)
 }
 
 /* --------------------------------------------------------------------------------------------- */
+
+/* Prepare an adaptive skin. If the terminal does not report its colors, use the default skin but
+   keep the name, because the choice of the user is still valid for other terminals. */
+static void
+mc_skin_init_adaptive (void)
+{
+    gchar *name;
+
+    mc_skin__default.is_adaptive =
+        mc_config_get_bool (mc_skin__default.config, "skin", "adaptive", FALSE);
+
+    // nothing to adapt in black and white mode
+    if (!mc_skin__default.is_adaptive || !tty_use_colors () || mc_global.tty.disable_colors)
+        return;
+
+    if (mc_skin_adaptive_init (&mc_skin__default))
+        return;
+
+    name = g_strdup (mc_skin__default.name);
+    mc_skin_try_to_load_default ();
+    g_free (mc_skin__default.name);
+    mc_skin__default.name = name;
+}
+
+/* --------------------------------------------------------------------------------------------- */
 /*** public functions ****************************************************************************/
 /* --------------------------------------------------------------------------------------------- */
 
@@ -120,6 +146,7 @@ mc_skin_init (const gchar *skin_override, GError **mcerror)
 
     mc_skin__default.have_256_colors = FALSE;
     mc_skin__default.have_true_colors = FALSE;
+    mc_skin__default.is_adaptive = FALSE;
 
     mc_skin__default.name =
         skin_override != NULL ? g_strdup (skin_override) : mc_skin_get_default_name ();
@@ -134,6 +161,8 @@ mc_skin_init (const gchar *skin_override, GError **mcerror)
         mc_skin_try_to_load_default ();
         is_good_init = FALSE;
     }
+
+    mc_skin_init_adaptive ();
 
     if (!mc_skin_ini_file_parse (&mc_skin__default))
     {
