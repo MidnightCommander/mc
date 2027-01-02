@@ -347,6 +347,41 @@ compare_dir (WPanel *panel, const WPanel *other, enum CompareMode mode)
 
 /* --------------------------------------------------------------------------------------------- */
 
+/**
+ * Get an unused name for a link in the directory of the file it points to.
+ */
+
+static vfs_path_t *
+get_new_link_name (const vfs_path_t *vpath)
+{
+    const char *path = vfs_path_as_str (vpath);
+    const char *name = x_basename (path);
+    vfs_path_t *link_vpath = NULL;
+    struct stat st;
+    int i = 1;
+
+    do
+    {
+        char *link_path;
+
+        vfs_path_free (link_vpath, TRUE);
+
+        if (i == 1)
+            link_path = g_strdup_printf ("%.*slink-%s", (int) (name - path), path, name);
+        else
+            link_path = g_strdup_printf ("%.*slink%d-%s", (int) (name - path), path, i, name);
+
+        link_vpath = vfs_path_from_str (link_path);
+        g_free (link_path);
+        i++;
+    }
+    while (mc_lstat (link_vpath, &st) == 0);
+
+    return link_vpath;
+}
+
+/* --------------------------------------------------------------------------------------------- */
+
 static void
 do_link (link_type_t link_type, const char *fname)
 {
@@ -381,14 +416,20 @@ do_link (link_type_t link_type, const char *fname)
 
         if (get_other_type () == view_listing)
             d = vfs_path_append_new (other_panel->cwd_vpath, fname, (char *) NULL);
-        else
+        else if (DIR_IS_DOTDOT (fname))
             d = vfs_path_from_str (fname);
+        else
+            d = get_new_link_name (s);
 
         if (link_type == LINK_SYMLINK_RELATIVE)
         {
             char *s_str;
 
-            s_str = diff_two_paths (other_panel->cwd_vpath, s);
+            if (get_other_type () == view_listing)
+                s_str = diff_two_paths (other_panel->cwd_vpath, s);
+            else
+                // the new link is suggested in the directory of the file
+                s_str = g_strdup (x_basename (vfs_path_as_str (s)));
             vfs_path_free (s, TRUE);
             s = vfs_path_from_str_flags (s_str, VPF_NO_CANON);
             g_free (s_str);
