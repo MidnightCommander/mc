@@ -421,7 +421,7 @@ gid_decoder (struct tar_stat_info *st, const char *keyword, const char *arg, siz
 
     (void) size;
 
-    if (!decode_signed_num (&u, arg, TYPE_MINIMUM (gid_t), TYPE_MINIMUM (gid_t), keyword))
+    if (!decode_signed_num (&u, arg, TYPE_MINIMUM (gid_t), TYPE_MAXIMUM (gid_t), keyword))
         return FALSE;
 
     st->stat.st_gid = u;
